@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Buddy - Academic Library &amp; Research Archives</title>
+    <!-- Bootstrap 5.3 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-hover: #4f46e5;
+            --accent-glow: rgba(99, 102, 241, 0.25);
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            --card-shadow: 0 12px 35px -5px rgba(0, 0, 0, 0.06), 0 0 1px 1px rgba(0, 0, 0, 0.03);
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-bs-theme="dark"] {
+            --bg-gradient: linear-gradient(135deg, #0b0f19 0%, #111827 100%);
+            --card-shadow: 0 12px 35px -5px rgba(0, 0, 0, 0.5), 0 0 1px 1px rgba(255, 255, 255, 0.07);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background 0.4s ease;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hover-lift {
+            transition: var(--transition-smooth);
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 40px -10px var(--accent-glow);
+        }
+
+        .navbar {
+            background-color: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--bs-border-color-translucent);
+            transition: var(--transition-smooth);
+        }
+
+        [data-bs-theme="dark"] .navbar {
+            background-color: rgba(11, 15, 25, 0.85);
+        }
+
+        .custom-card {
+            background-color: var(--bs-body-bg);
+            border: 1px solid var(--bs-border-color-translucent);
+            border-radius: 1.75rem;
+            box-shadow: var(--card-shadow);
+            padding: 2.25rem;
+            height: 100%;
+            transition: var(--transition-smooth);
+        }
+
+        .nav-pills .nav-link {
+            border-radius: 50rem;
+            font-weight: 600;
+            padding: 0.65rem 1.5rem;
+            color: var(--bs-secondary-color);
+            transition: var(--transition-smooth);
+        }
+
+        .nav-pills .nav-link.active {
+            background-color: var(--primary-color);
+            color: #fff;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg sticky-top py-2">
+        <div class="container">
+            <!-- Brand Logo -->
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="index.html">
+                <div class="bg-primary text-white p-1.5 rounded-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 35px; height: 35px;">
+                    <i class="bi bi-journal-check fs-6"></i>
+                </div>
+                <span class="fs-5 tracking-tight" data-i18n="brand">Study Buddy</span>
+            </a>
+            
+            <!-- Right Action Controls (Dark Mode, Login, Language) -->
+            <div class="d-flex align-items-center gap-2 order-lg-last">
+                <!-- Dark Mode Toggle -->
+                <button id="darkModeToggle" class="btn btn-outline-secondary rounded-circle p-0 d-flex align-items-center justify-content-center border-0 bg-body-secondary" style="width: 36px; height: 36px; min-width: 36px;" title="Toggle Theme">
+                    <i class="bi bi-moon-stars fs-6" id="darkModeIcon"></i>
+                </button>
+
+                <!-- Login / Profile Container -->
+                <div id="auth-nav-container" class="d-flex align-items-center"></div>
+
+                <!-- Multilingual Language Selector -->
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary btn-sm dropdown-toggle rounded-pill px-2.5 py-1 fw-semibold d-flex align-items-center gap-1 border-0 bg-body-secondary shadow-none" type="button" data-bs-toggle="dropdown" style="height: 36px;">
+                        <i class="bi bi-translate text-primary"></i> <span id="currentLangLabel" class="small">EN</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 py-1" style="font-size: 0.875rem;">
+                        <li><button class="dropdown-item px-3 py-1.5" onclick="setLanguage('en')">English (EN)</button></li>
+                        <li><button class="dropdown-item px-3 py-1.5" onclick="setLanguage('bn')">বাংলা (BN)</button></li>
+                        <li><button class="dropdown-item px-3 py-1.5" onclick="setLanguage('ur')">اردو (UR)</button></li>
+                        <li><button class="dropdown-item px-3 py-1.5" onclick="setLanguage('es')">Español (ES)</button></li>
+                        <li><button class="dropdown-item px-3 py-1.5" onclick="setLanguage('zh')">中文 (ZH)</button></li>
+                    </ul>
+                </div>
+
+                <!-- Mobile Hamburger Toggle -->
+                <button class="navbar-toggler border-0 shadow-none p-1 ms-1" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon" style="width: 1.25rem; height: 1.25rem;"></span>
+                </button>
+            </div>
+
+            <!-- Center Nav Links -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1 small">
+                    <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="index.html"><i class="bi bi-house-door me-1"></i> <span data-i18n="home">Home</span></a></li>
+                    <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="planner.html"><i class="bi bi-calendar-check me-1"></i> <span data-i18n="planner">Planner</span></a></li>
+                    <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="analytics.html"><i class="bi bi-graph-up-arrow me-1"></i> <span data-i18n="analytics">Analytics</span></a></li>
+                    <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="flashcards.html"><i class="bi bi-card-checklist me-1"></i> <span data-i18n="flashcards">Flashcards</span></a></li>
+                    <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="focus.html"><i class="bi bi-headphones me-1"></i> <span data-i18n="focus">Focus Hub</span></a></li>
+                    <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="library.html"><i class="bi bi-journal-bookmark me-1"></i> <span data-i18n="library">Library</span></a></li>
+                    <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill active" href="peer-sync.html"><i class="bi bi-people me-1"></i> <span data-i18n="peerSync">Peer Sync</span></a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="container my-5 flex-grow-1 fade-in">
+        
+        <!-- Header & Action Row -->
+        <div class="row mb-4 align-items-center">
+            <div class="col-lg-8">
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1.5 rounded-pill fw-semibold mb-2" data-i18n="libBadge">
+                    <i class="bi bi-book-half me-1"></i> University Academic Repository &amp; Research Archives
+                </span>
+                <h1 class="h2 fw-extrabold mb-1" data-i18n="libTitle">Library &amp; Research Hub</h1>
+                <p class="text-muted mb-0" data-i18n="libSubtitle">Explore peer-reviewed research papers, textbooks, lecture journals, and theoretical literature.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                <button class="btn btn-primary rounded-pill px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#addItemModal" data-i18n="addItemBtn">
+                    <i class="bi bi-plus-lg me-1"></i> Add Library Item
+                </button>
+            </div>
+        </div>
+
+        <!-- Section Navigation Tabs -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <ul class="nav nav-pills gap-2 bg-body-tertiary p-2 rounded-pill border shadow-sm d-inline-flex flex-wrap" id="libraryTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="tab-all" data-bs-toggle="pill" data-bs-target="#content-pane" type="button" onclick="filterSection('All')" data-i18n="tabAll"><i class="bi bi-grid me-1"></i> All Holdings</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-papers" data-bs-toggle="pill" data-bs-target="#content-pane" type="button" onclick="filterSection('Research Paper')" data-i18n="tabPapers"><i class="bi bi-file-earmark-text me-1"></i> Research Papers</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-books" data-bs-toggle="pill" data-bs-target="#content-pane" type="button" onclick="filterSection('Academic Book')" data-i18n="tabBooks"><i class="bi bi-book me-1"></i> Textbooks</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-journals" data-bs-toggle="pill" data-bs-target="#content-pane" type="button" onclick="filterSection('Lecture Journal')" data-i18n="tabJournals"><i class="bi bi-journal-richtext me-1"></i> Lecture Journals</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-notes" data-bs-toggle="pill" data-bs-target="#content-pane" type="button" onclick="filterSection('Personal Note')" data-i18n="tabNotes"><i class="bi bi-journal-arrow-up me-1"></i> My Notes</button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-8">
+                <div class="input-group input-group-lg shadow-sm">
+                    <span class="input-group-text bg-body border-end-0 rounded-start-pill ps-3 text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text" id="searchInput" class="form-control border-start-0 rounded-end-pill fs-6" placeholder="Search by title, author, DOI, or keywords..." data-i18n-placeholder="searchPlaceholder" onkeyup="filterLibrary()">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select id="categoryFilter" class="form-select form-select-lg rounded-pill shadow-sm fs-6" onchange="filterLibrary()">
+                    <option value="All" data-i18n="catAll">All Disciplines</option>
+                    <option value="IT &amp; Systems" data-i18n="catIt">IT &amp; Systems</option>
+                    <option value="UI/UX Design" data-i18n="catUi">UI/UX Design</option>
+                    <option value="Cognitive Science" data-i18n="catCog">Cognitive Science</option>
+                    <option value="Software Engineering" data-i18n="catSe">Software Engineering</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Holdings Grid Container -->
+        <div class="row g-4" id="libraryGrid">
+            <!-- Dynamically populated via JS -->
+        </div>
+
+    </main>
+
+    <!-- Modal: View Item Details / Citation Generator -->
+    <div class="modal fade" id="itemDetailModal" tabindex="-1" aria-labelledby="itemDetailModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg rounded-4 p-3">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="itemDetailModalLabel" data-i18n="modalDetailTitle"><i class="bi bi-info-circle text-primary me-2"></i> Resource Citation &amp; Abstract</h5>
+                    <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="modalDetailBody">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Add New Library Item -->
+    <div class="modal fade" id="addItemModal" tabindex="-1" aria-labelledby="addItemModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4 p-3">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="addItemModalLabel" data-i18n="modalAddTitle"><i class="bi bi-bookmark-plus text-primary me-2"></i> Add Library Holding</h5>
+                    <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addItemForm" onsubmit="saveLibraryItem(event)">
+                        <div class="mb-3">
+                            <label for="itemTitle" class="form-label small fw-bold" data-i18n="labelTitle">Title / Research Topic</label>
+                            <input type="text" class="form-control rounded-3" id="itemTitle" placeholder="e.g., Cognitive Load Theory in Adaptive Interfaces" data-i18n-placeholder="placeholderTitle" required>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label for="itemType" class="form-label small fw-bold" data-i18n="labelType">Resource Type</label>
+                                <select class="form-select rounded-3" id="itemType" required>
+                                    <option value="Research Paper" data-i18n="typePaper">Research Paper</option>
+                                    <option value="Academic Book" data-i18n="typeBook">Academic Book / Textbook</option>
+                                    <option value="Lecture Journal" data-i18n="typeJournal">Lecture Journal</option>
+                                    <option value="Personal Note" data-i18n="typeNote">Personal Research Note</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="itemCategory" class="form-label small fw-bold" data-i18n="labelCategory">Discipline</label>
+                                <select class="form-select rounded-3" id="itemCategory" required>
+                                    <option value="IT &amp; Systems" data-i18n="catIt">IT &amp; Systems</option>
+                                    <option value="UI/UX Design" data-i18n="catUi">UI/UX Design</option>
+                                    <option value="Cognitive Science" data-i18n="catCog">Cognitive Science</option>
+                                    <option value="Software Engineering" data-i18n="catSe">Software Engineering</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="itemAuthor" class="form-label small fw-bold" data-i18n="labelAuthor">Author / Researcher / Publisher</label>
+                            <input type="text" class="form-control rounded-3" id="itemAuthor" placeholder="e.g., John Sweller, UWE Press" data-i18n-placeholder="placeholderAuthor" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="itemAbstract" class="form-label small fw-bold" data-i18n="labelAbstract">Abstract / Summary</label>
+                            <textarea class="form-control rounded-3" id="itemAbstract" rows="3" placeholder="Enter abstract or key takeaways..." data-i18n-placeholder="placeholderAbstract" required></textarea>
+                        </div>
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary rounded-pill py-2.5 fw-semibold shadow-sm" data-i18n="btnCatalog">Catalog to Archive</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-body border-top py-4 mt-auto">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center text-muted small gap-2">
+            <p class="mb-0" data-i18n="footerText">&copy; 2026 Study Buddy Project | University of the West of England (UWE Bristol)</p>
+            <div>
+                <a href="evaluation.html" class="text-decoration-none text-muted me-3" data-i18n="footerSus">SUS Evaluation</a>
+                <a href="analytics.html" class="text-decoration-none text-muted" data-i18n="footerAnalytics">Analytics Hub</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Library Script Logic -->
+    <script>
+        let currentSectionFilter = 'All';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Theme setup
+            const currentTheme = localStorage.getItem('study_buddy_theme') || 'light';
+            document.documentElement.setAttribute('data-bs-theme', currentTheme);
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            const darkModeIcon = document.getElementById('darkModeIcon');
+            if (currentTheme === 'dark') darkModeIcon.className = 'bi bi-sun-fill fs-6 text-warning';
+
+            darkModeToggle.addEventListener('click', () => {
+                const activeTheme = document.documentElement.getAttribute('data-bs-theme');
+                const newTheme = activeTheme === 'light' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-bs-theme', newTheme);
+                localStorage.setItem('study_buddy_theme', newTheme);
+                darkModeIcon.className = newTheme === 'dark' ? 'bi bi-sun-fill fs-6 text-warning' : 'bi bi-moon-stars fs-6';
+            });
+
+            loadAuthNav();
+            loadLibraryData();
+        });
+
+        function loadAuthNav() {
+            const authContainer = document.getElementById('auth-nav-container');
+            const loggedUserJson = localStorage.getItem('study_buddy_logged_user');
+            let loggedUser = null;
+            try {
+                if (loggedUserJson && loggedUserJson !== 'null') loggedUser = JSON.parse(loggedUserJson);
+            } catch (e) { console.error(e); }
+
+            if (loggedUser && loggedUser.name) {
+                authContainer.innerHTML = `
+                    <div class="dropdown">
+                        <button class="btn btn-outline-primary d-flex align-items-center gap-2 rounded-pill px-3 py-1.5 dropdown-toggle shadow-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle fs-5"></i>
+                            <span class="fw-medium">${escapeHTML(loggedUser.name)}</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2 mt-2">
+                            <li><h6 class="dropdown-header small text-muted text-uppercase fw-bold">${escapeHTML(loggedUser.email || 'Student')}</h6></li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li><a class="dropdown-item rounded-3 small py-2" href="planner.html"><i class="bi bi-calendar-week me-2 text-primary"></i>Weekly Planner</a></li>
+                            <li><a class="dropdown-item rounded-3 small py-2" href="analytics.html"><i class="bi bi-graph-up me-2 text-primary"></i>Analytics Hub</a></li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li><button class="dropdown-item rounded-3 small py-2 text-danger" onclick="logoutUser()"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</button></li>
+                        </ul>
+                    </div>
+                `;
+            } else {
+                authContainer.innerHTML = `
+                    <a href="login.html" class="btn btn-primary d-flex align-items-center gap-2 rounded-pill px-3 py-2 shadow-sm text-nowrap">
+                        <i class="bi bi-person-circle fs-5"></i>
+                        <span class="fw-medium">Login</span>
+                    </a>
+                `;
+            }
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'}[tag] || tag)
+            );
+        }
+
+        function logoutUser() {
+            localStorage.removeItem('study_buddy_logged_user');
+            window.location.href = 'login.html';
+        }
+
+        function getInitialLibrary() {
+            return [
+                {
+                    id: 1,
+                    title: "Cognitive Load Theory: Implications for Complex Learning Design",
+                    type: "Research Paper",
+                    category: "Cognitive Science",
+                    author: "Sweller, J., van Merriënboer, J. J. G., & Paas, F.",
+                    abstract: "Explores how instructional design can be aligned with human cognitive architecture to minimize extraneous load and maximize schema construction.",
+                    date: "2025-04-12",
+                    doi: "10.1016/j.edurev.2025.10091"
+                },
+                {
+                    id: 2,
+                    title: "Designing Data-Intensive Web Applications with Bootstrap & Modern CSS",
+                    type: "Academic Book",
+                    category: "IT & Systems",
+                    author: "UWE Academic Press (Bristol)",
+                    abstract: "Comprehensive textbook covering responsive frontend frameworks, local browser storage architecture, and zero-server client applications.",
+                    date: "2025-09-01",
+                    doi: "10.978.14020/uwe-it-2025"
+                },
+                {
+                    id: 3,
+                    title: "Temporal Pacing and Self-Regulation in Student Workflows",
+                    type: "Lecture Journal",
+                    category: "Software Engineering",
+                    author: "Dr. A. Richardson (UWE Bristol)",
+                    abstract: "Investigates the effectiveness of Pomodoro intervals and micro-goal setting in combating digital fatigue and enhancing task velocity.",
+                    date: "2026-01-15",
+                    doi: "10.1080/09500693.2026.8821"
+                },
+                {
+                    id: 4,
+                    title: "WCAG 2.2 Accessibility Standards in Modern UI Portals",
+                    type: "Research Paper",
+                    category: "UI/UX Design",
+                    author: "W3C Accessibility Working Group",
+                    abstract: "Guidelines for ensuring high contrast ratios, touch targets, keyboard navigability, and screen reader compatibility across web apps.",
+                    date: "2026-02-10",
+                    doi: "10.3390/w3c-accessibility-2026"
+                }
+            ];
+        }
+
+        function loadLibraryData() {
+            let items = JSON.parse(localStorage.getItem('study_buddy_library'));
+            if (!items) {
+                items = getInitialLibrary();
+                localStorage.setItem('study_buddy_library', JSON.stringify(items));
+            }
+            renderLibrary(items);
+        }
+
+        function filterSection(section) {
+            currentSectionFilter = section;
+            filterLibrary();
+        }
+
+        function filterLibrary() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const selectedCategory = document.getElementById('categoryFilter').value;
+            let items = JSON.parse(localStorage.getItem('study_buddy_library')) || [];
+
+            const filtered = items.filter(item => {
+                const matchesSection = currentSectionFilter === 'All' || item.type === currentSectionFilter;
+                const matchesSearch = item.title.toLowerCase().includes(query) || item.author.toLowerCase().includes(query) || item.abstract.toLowerCase().includes(query);
+                const matchesCategory = selectedCategory === 'All' || item.category === selectedCategory;
+                return matchesSection && matchesSearch && matchesCategory;
+            });
+
+            renderLibrary(filtered);
+        }
+
+        function renderLibrary(itemsToRender) {
+            const grid = document.getElementById('libraryGrid');
+            if (!itemsToRender || itemsToRender.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <div class="text-muted mb-2"><i class="bi bi-journal-x fs-1"></i></div>
+                        <h5 class="fw-bold">No library holdings found</h5>
+                        <p class="text-muted small">Try adjusting your search criteria or add a new holding to the archive.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const currentLang = localStorage.getItem('study_buddy_lang') || 'en';
+
+            grid.innerHTML = '';
+            itemsToRender.forEach(item => {
+                let iconClass = 'bi-file-earmark-text text-primary';
+                let badgeBg = 'bg-primary-subtle text-primary border-primary-subtle';
+                if (item.type === 'Academic Book') {
+                    iconClass = 'bi-book text-success';
+                    badgeBg = 'bg-success-subtle text-success border-success-subtle';
+                } else if (item.type === 'Lecture Journal') {
+                    iconClass = 'bi-journal-richtext text-warning';
+                    badgeBg = 'bg-warning-subtle text-warning-emphasis border-warning-subtle';
+                } else if (item.type === 'Personal Note') {
+                    iconClass = 'bi-journal-arrow-up text-info';
+                    badgeBg = 'bg-info-subtle text-info border-info-subtle';
+                }
+
+                const typeKey = item.type === 'Research Paper' ? 'typePaper' : item.type === 'Academic Book' ? 'typeBook' : item.type === 'Lecture Journal' ? 'typeJournal' : 'typeNote';
+                const translatedType = libraryTranslations[currentLang] && libraryTranslations[currentLang][typeKey] ? libraryTranslations[currentLang][typeKey] : item.type;
+                const localizedTitle = typeof getLocalizedItemText === 'function' ? getLocalizedItemText(item.title, currentLang) : item.title;
+                const localizedAbstract = typeof getLocalizedItemText === 'function' ? getLocalizedItemText(item.abstract, currentLang) : item.abstract;
+
+                grid.innerHTML += `
+                    <div class="col-md-6 col-xl-4">
+                        <div class="custom-card hover-lift d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex align-items-center justify-content-between mb-3">
+                                    <span class="badge ${badgeBg} border px-3 py-1 rounded-pill small fw-semibold">
+                                        <i class="bi ${iconClass} me-1"></i> ${escapeHTML(translatedType)}
+                                    </span>
+                                    <small class="text-muted">${escapeHTML(item.date || '2026')}</small>
+                                </div>
+                                <h3 class="h5 fw-bold mb-2">${escapeHTML(localizedTitle)}</h3>
+                                <p class="text-muted small fw-medium mb-2"><i class="bi bi-person me-1"></i> ${escapeHTML(item.author)}</p>
+                                <p class="text-muted small mb-4">${escapeHTML(localizedAbstract)}</p>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                                <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="openDetailModal(${item.id})">
+                                    <i class="bi bi-quote me-1"></i> Citation &amp; Details
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger rounded-pill px-2.5" onclick="deleteLibraryItem(${item.id})" title="Remove">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function openDetailModal(id) {
+            let items = JSON.parse(localStorage.getItem('study_buddy_library')) || [];
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+
+            const currentLang = localStorage.getItem('study_buddy_lang') || 'en';
+            const localizedTitle = typeof getLocalizedItemText === 'function' ? getLocalizedItemText(item.title, currentLang) : item.title;
+            const localizedAbstract = typeof getLocalizedItemText === 'function' ? getLocalizedItemText(item.abstract, currentLang) : item.abstract;
+
+            const modalBody = document.getElementById('modalDetailBody');
+            modalBody.innerHTML = `
+                <div class="mb-3">
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 rounded-pill small mb-2">${escapeHTML(item.type)} • ${escapeHTML(item.category)}</span>
+                    <h4 class="fw-bold mb-2">${escapeHTML(localizedTitle)}</h4>
+                    <p class="text-muted small fw-medium mb-3"><strong>Author / Publisher:</strong> ${escapeHTML(item.author)} | <strong>Catalog Date:</strong> ${escapeHTML(item.date)}</p>
+                </div>
+                <div class="mb-4">
+                    <h6 class="fw-bold small text-uppercase text-muted mb-2">Abstract / Summary</h6>
+                    <p class="text-body bg-body-tertiary p-3 rounded-3 border small mb-0">${escapeHTML(localizedAbstract)}</p>
+                </div>
+                <div class="mb-3">
+                    <h6 class="fw-bold small text-uppercase text-muted mb-2">APA Citation Format</h6>
+                    <div class="bg-body-tertiary p-3 rounded-3 border small font-monospace text-break user-select-all">
+                        ${escapeHTML(item.author)} (${escapeHTML(item.date.split('-')[0])}). <em>${escapeHTML(localizedTitle)}</em>. UWE Bristol Digital Library Archive. DOI: ${escapeHTML(item.doi || '10.1000/study-buddy-archive')}
+                    </div>
+                </div>
+            `;
+
+            const modal = new bootstrap.Modal(document.getElementById('itemDetailModal'));
+            modal.show();
+        }
+
+        function saveLibraryItem(e) {
+            e.preventDefault();
+            const title = document.getElementById('itemTitle').value.trim();
+            const type = document.getElementById('itemType').value;
+            const category = document.getElementById('itemCategory').value;
+            const author = document.getElementById('itemAuthor').value.trim();
+            const abstract = document.getElementById('itemAbstract').value.trim();
+
+            if (!title || !author || !abstract) return;
+
+            let items = JSON.parse(localStorage.getItem('study_buddy_library')) || [];
+            const newItem = {
+                id: Date.now(),
+                title,
+                type,
+                category,
+                author,
+                abstract,
+                date: new Date().toISOString().split('T')[0],
+                doi: `10.1000/uwe-${Math.floor(Math.random() * 89999 + 10000)}`
+            };
+
+            items.unshift(newItem);
+            localStorage.setItem('study_buddy_library', JSON.stringify(items));
+
+            document.getElementById('addItemForm').reset();
+            const modalEl = document.getElementById('addItemModal');
+            const modalInstance = bootstrap.Modal.getInstance(modalEl);
+            if (modalInstance) modalInstance.hide();
+
+            loadLibraryData();
+        }
+
+        function deleteLibraryItem(id) {
+            if (!confirm("Are you sure you want to remove this item from the library archive?")) return;
+            let items = JSON.parse(localStorage.getItem('study_buddy_library')) || [];
+            items = items.filter(i => i.id !== id);
+            localStorage.setItem('study_buddy_library', JSON.stringify(items));
+            loadLibraryData();
+        }
+    </script>
+    <script src="i18n/libary-i18n.js"></script>
+</body>
+</html>

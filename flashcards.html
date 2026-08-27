@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Buddy - Advanced Flashcards &amp; Spaced Recall Suite</title>
+    <!-- Bootstrap 5.3 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-hover: #4f46e5;
+            --accent-glow: rgba(99, 102, 241, 0.25);
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            --card-shadow: 0 12px 35px -5px rgba(0, 0, 0, 0.06), 0 0 1px 1px rgba(0, 0, 0, 0.03);
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-bs-theme="dark"] {
+            --bg-gradient: linear-gradient(135deg, #0b0f19 0%, #111827 100%);
+            --card-shadow: 0 12px 35px -5px rgba(0, 0, 0, 0.5), 0 0 1px 1px rgba(255, 255, 255, 0.07);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background 0.4s ease;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .navbar {
+            background-color: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--bs-border-color-translucent);
+            transition: var(--transition-smooth);
+        }
+
+        [data-bs-theme="dark"] .navbar {
+            background-color: rgba(11, 15, 25, 0.85);
+        }
+
+        .custom-card {
+            background-color: var(--bs-body-bg);
+            border: 1px solid var(--bs-border-color-translucent);
+            border-radius: 1.75rem;
+            box-shadow: var(--card-shadow);
+            padding: 2.25rem;
+            transition: var(--transition-smooth);
+        }
+
+        /* Flashcard 3D Flip Mechanics */
+        .flashcard-scene {
+            perspective: 1200px;
+            width: 100%;
+            height: 320px;
+            cursor: pointer;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 1.5rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .flashcard.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2.25rem;
+            border-radius: 1.5rem;
+            background-color: var(--bs-body-bg);
+            border: 1px solid var(--bs-border-color-translucent);
+            text-align: center;
+        }
+
+        .flashcard-face.back {
+            transform: rotateY(180deg);
+            background-color: rgba(99, 102, 241, 0.03);
+            border-color: var(--primary-color);
+        }
+
+        .category-pill {
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+        
+        .category-pill.active {
+            background-color: var(--primary-color) !important;
+            color: white !important;
+            border-color: var(--primary-color) !important;
+        }
+
+        .module-tab-btn {
+            border-radius: 50rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            padding: 0.5rem 1.25rem;
+            transition: var(--transition-smooth);
+        }
+    </style>
+</head>
+<body>
+<!-- Navigation Bar -->
+<nav class="navbar navbar-expand-lg sticky-top py-2">
+    <div class="container">
+        <!-- Brand Logo -->
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="index.html">
+            <div class="bg-primary text-white p-1.5 rounded-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 35px; height: 35px;">
+                <i class="bi bi-journal-check fs-6"></i>
+            </div>
+            <span class="fs-5 tracking-tight" data-i18n="brand">Study Buddy</span>
+        </a>
+        
+        <!-- Right Action Controls (Dark Mode, Login, Language) -->
+        <div class="d-flex align-items-center gap-2 order-lg-last">
+            <!-- Dark Mode Toggle -->
+            <button id="darkModeToggle" class="btn btn-outline-secondary rounded-circle p-0 d-flex align-items-center justify-content-center border-0 bg-body-secondary" style="width: 36px; height: 36px; min-width: 36px;" title="Toggle Theme" data-i18n="tooltipToggleTheme" data-i18n-attr="title">
+                <i class="bi bi-moon-stars fs-6" id="darkModeIcon"></i>
+            </button>
+
+            <!-- Login / Profile Container -->
+            <div id="auth-nav-container" class="d-flex align-items-center"></div>
+
+            <!-- Multilingual Language Selector -->
+            <div class="dropdown">
+                <button class="btn btn-outline-secondary btn-sm dropdown-toggle rounded-pill px-2.5 py-1 fw-semibold d-flex align-items-center gap-1 border-0 bg-body-secondary shadow-none" type="button" data-bs-toggle="dropdown" style="height: 36px;">
+                    <i class="bi bi-translate text-primary"></i> <span id="currentLangLabel" class="small">EN</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 py-1" style="font-size: 0.875rem;">
+                    <li><button class="dropdown-item px-3 py-1.5" onclick="setLanguage('en')">English (EN)</button></li>
+                    <li><button class="dropdown-item px-3 py-1.5" onclick="setLanguage('bn')">বাংলা (BN)</button></li>
+                    <li><button class="dropdown-item px-3 py-1.5" onclick="setLanguage('ur')">اردو (UR)</button></li>
+                    <li><button class="dropdown-item px-3 py-1.5" onclick="setLanguage('es')">Español (ES)</button></li>
+                    <li><button class="dropdown-item px-3 py-1.5" onclick="setLanguage('zh')">中文 (ZH)</button></li>
+                </ul>
+            </div>
+
+            <!-- Mobile Hamburger Toggle -->
+            <button class="navbar-toggler border-0 shadow-none p-1 ms-1" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Toggle Navigation" data-i18n="ariaToggleNav" data-i18n-attr="aria-label">
+                <span class="navbar-toggler-icon" style="width: 1.25rem; height: 1.25rem;"></span>
+            </button>
+        </div>
+
+        <!-- Center Nav Links -->
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1 small">
+                <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="index.html"><i class="bi bi-house-door me-1"></i> <span data-i18n="home">Home</span></a></li>
+                <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="planner.html"><i class="bi bi-calendar-check me-1"></i> <span data-i18n="planner">Planner</span></a></li>
+                <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="analytics.html"><i class="bi bi-graph-up-arrow me-1"></i> <span data-i18n="analytics">Analytics</span></a></li>
+                <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill active" href="flashcards.html"><i class="bi bi-card-checklist me-1"></i> <span data-i18n="flashcards">Flashcards</span></a></li>
+                <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="focus.html"><i class="bi bi-headphones me-1"></i> <span data-i18n="focus">Focus Hub</span></a></li>
+                <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="library.html"><i class="bi bi-journal-bookmark me-1"></i> <span data-i18n="library">Library</span></a></li>
+                <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="peer-sync.html"><i class="bi bi-people me-1"></i> <span data-i18n="peerSync">Peer Sync</span></a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Container -->
+<main class="container my-5 flex-grow-1">
+    
+    <!-- Page Header & Module Switcher -->
+    <div class="row mb-4 align-items-center fade-in">
+        <div class="col-lg-7">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1.5 rounded-pill fw-semibold mb-2">
+                <i class="bi bi-cpu me-1"></i> <span data-i18n="flashcardModuleBadge">Intelligent Study Modules</span>
+            </span>
+            <h1 class="h2 fw-extrabold mb-1" data-i18n="flashcardsMainTitle">Advanced Learning Suite</h1>
+            <p class="text-muted mb-0" data-i18n="flashcardsMainDesc">Switch between Flashcard Recall, AI Auto-Generator, and Exam Simulation mode.</p>
+        </div>
+        <div class="col-lg-5 text-lg-end mt-3 mt-lg-0">
+            <div class="btn-group bg-body border p-1 rounded-pill shadow-sm" role="group">
+                <button type="button" class="btn module-tab-btn active btn-primary" id="btn-mod-cards" onclick="switchModule('cards')"><i class="bi bi-card-text me-1"></i> <span data-i18n="tabFlashcards">Flashcards</span></button>
+                <button type="button" class="btn module-tab-btn btn-outline-secondary border-0" id="btn-mod-ai" onclick="switchModule('ai')"><i class="bi bi-magic me-1"></i> <span data-i18n="tabAiGenerator">AI Generator</span></button>
+                <button type="button" class="btn module-tab-btn btn-outline-secondary border-0" id="btn-mod-quiz" onclick="switchModule('quiz')"><i class="bi bi-patch-question me-1"></i> <span data-i18n="tabQuizMode">Quiz Mode</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODULE 1: FLASHCARDS & RECALL ================= -->
+    <div id="module-cards" class="fade-in">
+        <!-- Categories & Mastery Bar -->
+        <div class="row mb-4 g-3 align-items-center">
+            <div class="col-lg-8">
+                <div class="d-flex flex-wrap gap-2" id="category-filters">
+                    <span class="badge bg-body border text-body px-3 py-2 rounded-pill category-pill active" onclick="filterCategory('All')" data-i18n="catAll">All Decks</span>
+                    <span class="badge bg-body border text-body px-3 py-2 rounded-pill category-pill" onclick="filterCategory('IT & Systems')" data-i18n="catIt">IT &amp; Systems</span>
+                    <span class="badge bg-body border text-body px-3 py-2 rounded-pill category-pill" onclick="filterCategory('UI/UX')" data-i18n="catUi">UI/UX Design</span>
+                    <span class="badge bg-body border text-body px-3 py-2 rounded-pill category-pill" onclick="filterCategory('Cognitive Science')" data-i18n="catCog">Cognitive Science</span>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="bg-body p-3 rounded-4 border shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-1 small fw-bold text-muted">
+                        <span data-i18n="deckMasteryLabel">DECK MASTERY</span>
+                        <span id="mastery-percent">80%</span>
+                    </div>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar bg-success rounded-pill" id="mastery-bar" role="progressbar" style="width: 80%;" aria-label="Mastery Progress" data-i18n="ariaMasteryProgress" data-i18n-attr="aria-label"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Workspace Row -->
+        <div class="row g-4">
+            <!-- Left: Card Viewer -->
+            <div class="col-lg-8">
+                <div class="custom-card text-center mb-0 position-relative h-100 d-flex flex-column justify-content-between">
+                    <div class="d-flex justify-content-between align-items-center w-100 mb-2">
+                        <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill" id="card-category-badge">IT &amp; Systems</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <button class="btn btn-outline-secondary btn-sm rounded-circle p-1 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;" title="Listen Audio" data-i18n="tooltipListenAudio" data-i18n-attr="title" onclick="speakCurrentCard()">
+                                <i class="bi bi-volume-up-fill"></i>
+                            </button>
+                            <span id="card-counter" class="fw-bold small text-muted">Card 1 of 3</span>
+                            <button class="btn btn-outline-danger btn-sm rounded-circle p-1 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;" title="Delete Card" data-i18n="tooltipDeleteCard" data-i18n-attr="title" onclick="deleteCurrentCard()">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Flip Card -->
+                    <div class="flashcard-scene my-3" onclick="toggleFlipCard()">
+                        <div class="flashcard" id="active-flashcard">
+                            <div class="flashcard-face front">
+                                <div class="w-100">
+                                    <span class="badge bg-secondary-subtle text-body border px-2.5 py-1 rounded-pill x-small mb-3" data-i18n="cardQuestionBadge">Question</span>
+                                    <h4 class="fw-bold fs-4 text-body px-3" id="card-question-text" data-i18n="loadingQuestion">Loading question...</h4>
+                                </div>
+                                <div class="text-muted small"><i class="bi bi-arrow-repeat me-1"></i> <span data-i18n="clickRevealAnswer">Click card to reveal answer</span></div>
+                            </div>
+                            <div class="flashcard-face back">
+                                <div class="w-100">
+                                    <span class="badge bg-success-subtle text-success px-2.5 py-1 rounded-pill x-small mb-3" data-i18n="cardAnswerBadge">Answer &amp; Explanation</span>
+                                    <h4 class="fw-semibold fs-5 text-body px-3" id="card-answer-text" data-i18n="loadingAnswer">Loading answer...</h4>
+                                </div>
+                                <div class="text-muted small"><i class="bi bi-arrow-repeat me-1"></i> <span data-i18n="clickFlipBack">Click card to flip back</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <!-- Spaced Repetition Buttons -->
+                        <div class="row g-2 mb-3">
+                            <div class="col-4">
+                                <button class="btn btn-outline-danger w-100 rounded-pill py-2 small fw-semibold" onclick="rateCard('hard')">
+                                    <i class="bi bi-clock-history me-1"></i> <span data-i18n="btnRateHard">Hard (1d)</span>
+                                </button>
+                            </div>
+                            <div class="col-4">
+                                <button class="btn btn-outline-warning w-100 rounded-pill py-2 small fw-semibold text-body" onclick="rateCard('good')">
+                                    <i class="bi bi-check2 me-1"></i> <span data-i18n="btnRateGood">Good (3d)</span>
+                                </button>
+                            </div>
+                            <div class="col-4">
+                                <button class="btn btn-outline-success w-100 rounded-pill py-2 small fw-semibold" onclick="rateCard('easy')">
+                                    <i class="bi bi-lightning-charge me-1"></i> <span data-i18n="btnRateEasy">Easy (7d)</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center border-top pt-3">
+                            <button class="btn btn-outline-secondary rounded-pill px-4" onclick="prevCard()"><i class="bi bi-chevron-left me-1"></i> <span data-i18n="btnPrev">Prev</span></button>
+                            <button class="btn btn-primary rounded-pill px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#addCardModal"><i class="bi bi-plus-lg me-1"></i> <span data-i18n="btnNewCard">New Card</span></button>
+                            <button class="btn btn-outline-secondary rounded-pill px-4" onclick="nextCard()"><span data-i18n="btnNext">Next</span> <i class="bi bi-chevron-right ms-1"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Subject Study Helper -->
+            <div class="col-lg-4">
+                <div class="custom-card h-100 d-flex flex-column justify-content-between bg-body-tertiary">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <div class="bg-primary-subtle text-primary p-2 rounded-3 d-flex align-items-center justify-content-center">
+                                <i class="bi bi-journal-code fs-5"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-0" data-i18n="studyGuideTitle">Study Guide &amp; Tips</h5>
+                                <span class="text-muted x-small" id="helper-category-title" data-i18n="selectedAllCat">Selected: All Categories</span>
+                            </div>
+                        </div>
+                        <p class="text-muted small mb-4" id="helper-desc" data-i18n="studyGuideDesc">Select a category tab above to view tailored formulas and active revision advice.</p>
+                        
+                        <div class="p-3 bg-body border rounded-4 shadow-sm mb-3">
+                            <h6 class="fw-bold text-primary small mb-2"><i class="bi bi-check-circle me-1"></i> <span data-i18n="coreFocusArea">Core Focus Area</span></h6>
+                            <p class="small text-muted mb-0" id="helper-tips-text" data-i18n="coreFocusText">Review flashcards daily in 15-minute intervals using active recall.</p>
+                        </div>
+                    </div>
+                    <div class="border-top pt-3">
+                        <div class="d-flex align-items-center justify-content-between text-muted x-small">
+                            <span><i class="bi bi-shield-check text-success me-1"></i> <span data-i18n="sm2Active">SM-2 Repetition Active</span></span>
+                            <span data-i18n="xpEnabled">XP Enabled</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODULE 2: AI DECK GENERATOR ================= -->
+    <div id="module-ai" class="fade-in" style="display: none;">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="custom-card">
+                    <div class="text-center mb-4">
+                        <div class="bg-primary-subtle text-primary p-3 rounded-circle d-inline-flex mb-2 shadow-sm">
+                            <i class="bi bi-magic fs-3"></i>
+                        </div>
+                        <h3 class="fw-bold" data-i18n="aiParserTitle">AI Lecture Note Parser</h3>
+                        <p class="text-muted small" data-i18n="aiParserDesc">Paste your lecture notes, chapter summary, or research text below. Our AI assistant will instantly extract key Q&amp;A flashcards for you.</p>
+                    </div>
+                    <form id="ai-generator-form">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" data-i18n="targetCategoryLabel">Target Category</label>
+                            <select class="form-select rounded-3 shadow-none" id="ai-category">
+                                <option value="IT & Systems" data-i18n="catIt">IT &amp; Systems</option>
+                                <option value="UI/UX" data-i18n="catUi">UI/UX Design</option>
+                                <option value="Cognitive Science" data-i18n="catCog">Cognitive Science</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" data-i18n="pasteNotesLabel">Paste Notes / Article Text</label>
+                            <textarea class="form-control rounded-3 shadow-none" id="ai-notes-input" rows="6" placeholder="e.g. The System Usability Scale (SUS) is a 10-item questionnaire giving a global view of subjective assessments of usability..." data-i18n="aiNotesPlaceholder" data-i18n-attr="placeholder" required></textarea>
+                        </div>
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                                <i class="bi bi-cpu me-1"></i> <span data-i18n="generateFlashcardsBtn">Generate Flashcards</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODULE 3: EXAM SIMULATION QUIZ ================= -->
+    <div id="module-quiz" class="fade-in" style="display: none;">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="custom-card text-center">
+                    <div id="quiz-start-screen">
+                        <div class="bg-success-subtle text-success p-3 rounded-circle d-inline-flex mb-2 shadow-sm">
+                            <i class="bi bi-patch-question fs-3"></i>
+                        </div>
+                        <h3 class="fw-bold" data-i18n="quizSimulatorTitle">Knowledge Check Simulator</h3>
+                        <p class="text-muted small mb-4" data-i18n="quizSimulatorDesc">Test your mastery across your current flashcard deck with instant scoring and XP rewards.</p>
+                        <button class="btn btn-success rounded-pill px-5 py-2.5 fw-semibold shadow-sm" onclick="startQuizSession()" data-i18n="startQuizBtn">Start Quiz Session</button>
+                    </div>
+
+                    <div id="quiz-active-screen" style="display: none;">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge bg-secondary-subtle text-body px-3 py-1 rounded-pill" id="quiz-progress">Question 1 of 3</span>
+                            <span class="badge bg-warning-subtle text-warning-emphasis px-3 py-1 rounded-pill"><i class="bi bi-stopwatch me-1"></i> <span data-i18n="timedModeBadge">Timed Mode</span></span>
+                        </div>
+                        <h4 class="fw-bold mb-4" id="quiz-question-title" data-i18n="questionGoesHere">Question goes here?</h4>
+                        <div class="d-grid gap-2 mb-4" id="quiz-options-container">
+                            <!-- Dynamic Options -->
+                        </div>
+                    </div>
+
+                    <div id="quiz-results-screen" style="display: none;">
+                        <div class="bg-primary-subtle text-primary p-3 rounded-circle d-inline-flex mb-2 shadow-sm">
+                            <i class="bi bi-trophy fs-3"></i>
+                        </div>
+                        <h3 class="fw-bold" data-i18n="quizCompletedTitle">Quiz Completed!</h3>
+                        <p class="text-muted mb-3" id="quiz-score-summary" data-i18n="quizScoreSummaryDefault">You scored 3 out of 3 correct (+50 XP earned!)</p>
+                        <button class="btn btn-primary rounded-pill px-4 shadow-sm" onclick="resetQuiz()" data-i18n="tryAgainBtn">Try Again</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- Add Flashcard Modal -->
+<div class="modal fade" id="addCardModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="fw-bold mb-0" data-i18n="modalNewCardTitle">Create New Flashcard</h5>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close" data-i18n="ariaCloseModal" data-i18n-attr="aria-label"></button>
+            </div>
+            <div class="modal-body">
+                <form id="flashcard-form">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" data-i18n="modalCatLabel">Subject Category</label>
+                        <select class="form-select rounded-3 shadow-none" id="new-category">
+                            <option value="IT & Systems" data-i18n="catIt">IT &amp; Systems</option>
+                            <option value="UI/UX" data-i18n="catUi">UI/UX Design</option>
+                            <option value="Cognitive Science" data-i18n="catCog">Cognitive Science</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" data-i18n="modalQuestionLabel">Question / Concept</label>
+                        <textarea class="form-control rounded-3 shadow-none" id="new-question" rows="2" placeholder="e.g. What is System Usability Scale (SUS)?" data-i18n="modalQuestionPlaceholder" data-i18n-attr="placeholder" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" data-i18n="modalAnswerLabel">Answer / Explanation</label>
+                        <textarea class="form-control rounded-3 shadow-none" id="new-answer" rows="3" placeholder="e.g. A 10-item scale giving global assessment of usability." data-i18n="modalAnswerPlaceholder" data-i18n-attr="placeholder" required></textarea>
+                    </div>
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm" data-i18n="modalSaveBtn">Save Flashcard</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Bootstrap 5 JS Bundle CDN -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Initial Flashcards Data mapped with translation keys for multi-language support
+    let flashcards = JSON.parse(localStorage.getItem('study_buddy_flashcards')) || [
+        { category: "IT & Systems", qKey: "card1Q", aKey: "card1A" },
+        { category: "UI/UX", qKey: "card2Q", aKey: "card2A" },
+        { category: "Cognitive Science", qKey: "card3Q", aKey: "card3A" }
+    ];
+    let currentIndex = 0;
+    let currentFilter = 'All';
+    let userXP = parseInt(localStorage.getItem('study_buddy_xp')) || 210;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Theme setup
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const darkModeIcon = document.getElementById('darkModeIcon');
+        const htmlElement = document.documentElement;
+        const currentTheme = localStorage.getItem('study_buddy_theme') || 'light';
+        htmlElement.setAttribute('data-bs-theme', currentTheme);
+        updateThemeIcon(currentTheme);
+
+        if (darkModeToggle) {
+            darkModeToggle.addEventListener('click', () => {
+                const activeTheme = htmlElement.getAttribute('data-bs-theme');
+                const newTheme = activeTheme === 'light' ? 'dark' : 'light';
+                htmlElement.setAttribute('data-bs-theme', newTheme);
+                localStorage.setItem('study_buddy_theme', newTheme);
+                updateThemeIcon(newTheme);
+            });
+        }
+
+        function updateThemeIcon(theme) {
+            if (darkModeIcon) {
+                darkModeIcon.className = theme === 'dark' ? 'bi bi-sun-fill fs-6 text-warning' : 'bi bi-moon-stars fs-6';
+            }
+        }
+
+        // Auth State & XP Sync
+        const authContainer = document.getElementById('auth-nav-container');
+        const loggedUser = JSON.parse(localStorage.getItem('study_buddy_logged_user'));
+        if (authContainer) {
+            if (loggedUser && loggedUser.name) {
+                authContainer.innerHTML = `
+                    <div class="dropdown">
+                        <button class="btn btn-outline-primary btn-sm rounded-pill px-3 dropdown-toggle d-flex align-items-center gap-1.5 shadow-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle"></i><span class="fw-semibold">${loggedUser.name.split(' ')[0]}</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2 mt-2">
+                            <li><h6 class="dropdown-header text-muted x-small text-uppercase fw-bold">${loggedUser.email || 'Student'}</h6></li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li><a class="dropdown-item rounded-3 small text-danger py-2" href="#" onclick="logoutUser()"><i class="bi bi-box-arrow-right me-2"></i> Sign Out</a></li>
+                        </ul>
+                    </div>
+                `;
+            } else {
+                authContainer.innerHTML = `<a href="login.html" class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold shadow-sm"><i class="bi bi-box-arrow-in-right me-1"></i> Login</a>`;
+            }
+        }
+
+        const xpElem = document.getElementById('nav-xp-count');
+        if (xpElem) xpElem.textContent = `${userXP} XP`;
+
+        renderCard();
+        updateMastery();
+        updateCategoryHelper('All');
+
+        // Manual Card Form Handler
+        const flashcardForm = document.getElementById('flashcard-form');
+        if (flashcardForm) {
+            flashcardForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const cat = document.getElementById('new-category').value;
+                const q = document.getElementById('new-question').value.trim();
+                const a = document.getElementById('new-answer').value.trim();
+                if (q && a) {
+                    flashcards.push({ category: cat, question: q, answer: a });
+                    localStorage.setItem('study_buddy_flashcards', JSON.stringify(flashcards));
+                    flashcardForm.reset();
+                    const modalEl = document.getElementById('addCardModal');
+                    if (modalEl) {
+                        const modalInstance = bootstrap.Modal.getInstance(modalEl);
+                        if (modalInstance) modalInstance.hide();
+                    }
+                    currentIndex = getFilteredCards().length - 1;
+                    renderCard();
+                    updateMastery();
+                    awardXP(10);
+                }
+            });
+        }
+
+        // AI Generator Form Handler
+        const aiForm = document.getElementById('ai-generator-form');
+        if (aiForm) {
+            aiForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const cat = document.getElementById('ai-category').value;
+                const notes = document.getElementById('ai-notes-input').value.trim();
+                if (notes) {
+                    flashcards.push({ 
+                        category: cat, 
+                        question: `AI Generated: Key concept from notes (${notes.substring(0, 30)}...)`, 
+                        answer: `Derived Summary: ${notes.substring(0, 90)}` 
+                    });
+                    localStorage.setItem('study_buddy_flashcards', JSON.stringify(flashcards));
+                    aiForm.reset();
+                    switchModule('cards');
+                    renderCard();
+                    updateMastery();
+                    awardXP(25);
+                }
+            });
+        }
+    });
+
+    function logoutUser() {
+        localStorage.removeItem('study_buddy_logged_user');
+        window.location.href = 'login.html';
+    }
+
+    function switchModule(mod) {
+        const modCards = document.getElementById('module-cards');
+        const modAi = document.getElementById('module-ai');
+        const modQuiz = document.getElementById('module-quiz');
+        if (modCards) modCards.style.display = mod === 'cards' ? 'block' : 'none';
+        if (modAi) modAi.style.display = mod === 'ai' ? 'block' : 'none';
+        if (modQuiz) modQuiz.style.display = mod === 'quiz' ? 'block' : 'none';
+
+        const btnCards = document.getElementById('btn-mod-cards');
+        const btnAi = document.getElementById('btn-mod-ai');
+        const btnQuiz = document.getElementById('btn-mod-quiz');
+        if (btnCards) btnCards.className = mod === 'cards' ? 'btn module-tab-btn active btn-primary' : 'btn module-tab-btn btn-outline-secondary border-0';
+        if (btnAi) btnAi.className = mod === 'ai' ? 'btn module-tab-btn active btn-primary' : 'btn module-tab-btn btn-outline-secondary border-0';
+        if (btnQuiz) btnQuiz.className = mod === 'quiz' ? 'btn module-tab-btn active btn-primary' : 'btn module-tab-btn btn-outline-secondary border-0';
+        if (mod === 'quiz') resetQuiz();
+    }
+
+    function getFilteredCards() {
+        if (currentFilter === 'All') return flashcards;
+        return flashcards.filter(card => card.category === currentFilter);
+    }
+
+    function filterCategory(category) {
+        currentFilter = category;
+        currentIndex = 0;
+        document.querySelectorAll('.category-pill').forEach(pill => {
+            pill.classList.remove('active');
+            if (pill.textContent.includes(category) || (category === 'All' && pill.textContent.includes('All'))) {
+                pill.classList.add('active');
+            }
+        });
+        renderCard();
+        updateCategoryHelper(category);
+    }
+
+    function updateCategoryHelper(category) {
+        const guideMap = {
+            'All': { title: (typeof t === 'function' ? t('selectedAllCat') : 'Selected: All Categories'), desc: 'Reviewing mixed revision decks.', tips: 'Alternate between subjects to enhance interleaving memory retention.' },
+            'IT & Systems': { title: 'Selected: IT & Systems', desc: 'Systems architecture & usability metrics.', tips: 'SUS average is 68. Scores above 80 represent excellent usability.' },
+            'UI/UX': { title: 'Selected: UI/UX Design', desc: 'Responsive design & accessibility.', tips: 'Core Principles: Contrast ratio, touch targets (min 48px).' },
+            'Cognitive Science': { title: 'Selected: Cognitive Science', desc: 'Active recall & memory models.', tips: 'Test yourself before looking at answers to build neural pathways.' }
+        };
+        const guide = guideMap[category] || guideMap['All'];
+        const helperTitle = document.getElementById('helper-category-title');
+        if (helperTitle) helperTitle.textContent = guide.title;
+        const helperDesc = document.getElementById('helper-desc');
+        if (helperDesc) helperDesc.textContent = guide.desc;
+        const helperTips = document.getElementById('helper-tips-text');
+        if (helperTips) helperTips.textContent = guide.tips;
+    }
+
+    // Safely fetch translation strings with fallbacks
+    function getTranslatedText(key, fallback) {
+        if (!key) return fallback || '';
+        if (typeof t === 'function') {
+            try {
+                const translated = t(key);
+                // If t() returns the raw key back (meaning translation is missing), fallback to safe values
+                if (translated && translated !== key) return translated;
+            } catch (e) {
+                console.warn('Translation function error:', e);
+            }
+        }
+        return fallback || key;
+    }
+
+    function renderCard() {
+        const filtered = getFilteredCards();
+        const qElem = document.getElementById('card-question-text');
+        const aElem = document.getElementById('card-answer-text');
+        const counterElem = document.getElementById('card-counter');
+        const badgeElem = document.getElementById('card-category-badge');
+
+        if (filtered.length === 0) {
+            if (qElem) qElem.textContent = "No flashcards in this category. Click 'New Card' or use the AI Generator!";
+            if (aElem) aElem.textContent = "No answer available.";
+            if (counterElem) counterElem.textContent = "Card 0 of 0";
+            if (badgeElem) badgeElem.textContent = currentFilter;
+            return;
+        }
+        if (currentIndex >= filtered.length) currentIndex = 0;
+        const card = filtered[currentIndex];
+
+        // Resolves keys for default cards vs literal strings for user/AI cards
+        let questionText = card.qKey ? getTranslatedText(card.qKey, card.question) : card.question;
+        let answerText = card.aKey ? getTranslatedText(card.aKey, card.answer) : card.answer;
+
+        if (qElem) qElem.textContent = questionText;
+        if (aElem) aElem.textContent = answerText;
+        if (badgeElem) badgeElem.textContent = card.category;
+        if (counterElem) counterElem.textContent = `Card ${currentIndex + 1} of ${filtered.length}`;
+        
+        const activeCard = document.getElementById('active-flashcard');
+        if (activeCard) activeCard.classList.remove('is-flipped');
+    }
+
+    // Re-renders cards instantly whenever the language changes externally
+    window.addEventListener('languageChanged', () => {
+        renderCard();
+    });
+
+    function toggleFlipCard() {
+        const flashcardElement = document.getElementById('active-flashcard');
+        if (flashcardElement) {
+            flashcardElement.classList.toggle('is-flipped');
+        }
+    }
+
+    function nextCard() {
+        const filtered = getFilteredCards();
+        if (filtered.length === 0) return;
+        currentIndex = (currentIndex + 1) % filtered.length;
+        renderCard();
+    }
+
+    function prevCard() {
+        const filtered = getFilteredCards();
+        if (filtered.length === 0) return;
+        currentIndex = (currentIndex - 1 + filtered.length) % filtered.length;
+        renderCard();
+    }
+
+    function rateCard(rating) {
+        awardXP(5);
+        nextCard();
+    }
+
+    function deleteCurrentCard() {
+        const filtered = getFilteredCards();
+        if (filtered.length === 0) return;
+        const cardToDelete = filtered[currentIndex];
+        flashcards = flashcards.filter(c => c !== cardToDelete);
+        localStorage.setItem('study_buddy_flashcards', JSON.stringify(flashcards));
+        if (currentIndex > 0) currentIndex--;
+        renderCard();
+        updateMastery();
+    }
+
+    function updateMastery() {
+        const count = flashcards.length;
+        const percent = count > 0 ? Math.min(100, Math.round(count * 20)) : 0;
+        const masteryPercent = document.getElementById('mastery-percent');
+        const masteryBar = document.getElementById('mastery-bar');
+        if (masteryPercent) masteryPercent.textContent = `${percent}%`;
+        if (masteryBar) masteryBar.style.width = `${percent}%`;
+    }
+
+    function awardXP(amount) {
+        userXP += amount;
+        localStorage.setItem('study_buddy_xp', userXP);
+        const xpElem = document.getElementById('nav-xp-count');
+        if (xpElem) xpElem.textContent = `${userXP} XP`;
+    }
+
+    function speakCurrentCard() {
+        const filtered = getFilteredCards();
+        if (filtered.length === 0) return;
+        const card = filtered[currentIndex];
+        const qText = card.qKey ? getTranslatedText(card.qKey, card.question) : card.question;
+        const aText = card.aKey ? getTranslatedText(card.aKey, card.answer) : card.answer;
+        const textToSpeech = `Question: ${qText}. Answer: ${aText}`;
+        const utterance = new SpeechSynthesisUtterance(textToSpeech);
+        window.speechSynthesis.speak(utterance);
+    }
+
+    let quizIndex = 0;
+    let quizScore = 0;
+
+    function startQuizSession() {
+        quizIndex = 0;
+        quizScore = 0;
+        const startScreen = document.getElementById('quiz-start-screen');
+        const resultsScreen = document.getElementById('quiz-results-screen');
+        const activeScreen = document.getElementById('quiz-active-screen');
+        if (startScreen) startScreen.style.display = 'none';
+        if (resultsScreen) resultsScreen.style.display = 'none';
+        if (activeScreen) activeScreen.style.display = 'block';
+        loadQuizQuestion();
+    }
+
+    function loadQuizQuestion() {
+        if (quizIndex >= flashcards.length) {
+            const activeScreen = document.getElementById('quiz-active-screen');
+            const resultsScreen = document.getElementById('quiz-results-screen');
+            const scoreSummary = document.getElementById('quiz-score-summary');
+            if (activeScreen) activeScreen.style.display = 'none';
+            if (resultsScreen) resultsScreen.style.display = 'block';
+            if (scoreSummary) scoreSummary.textContent = `You scored ${quizScore} out of ${flashcards.length} correct (+35 XP earned!)`;
+            awardXP(35);
+            return;
+        }
+        const currentQ = flashcards[quizIndex];
+        const qText = currentQ.qKey ? getTranslatedText(currentQ.qKey, currentQ.question) : currentQ.question;
+        const aText = currentQ.aKey ? getTranslatedText(currentQ.aKey, currentQ.answer) : currentQ.answer;
+
+        const progressElem = document.getElementById('quiz-progress');
+        const titleElem = document.getElementById('quiz-question-title');
+        if (progressElem) progressElem.textContent = `Question ${quizIndex + 1} of ${flashcards.length}`;
+        if (titleElem) titleElem.textContent = qText;
+        
+        const optionsContainer = document.getElementById('quiz-options-container');
+        if (optionsContainer) {
+            optionsContainer.innerHTML = `
+                <button class="btn btn-outline-secondary text-start p-3 rounded-3 shadow-sm" onclick="answerQuiz(true)">${aText}</button>
+                <button class="btn btn-outline-secondary text-start p-3 rounded-3 shadow-sm" onclick="answerQuiz(false)">Alternative Distractor Answer (Incorrect)</button>
+            `;
+        }
+    }
+
+    function answerQuiz(isCorrect) {
+        if (isCorrect) quizScore++;
+        quizIndex++;
+        loadQuizQuestion();
+    }
+
+    function resetQuiz() {
+        const startScreen = document.getElementById('quiz-start-screen');
+        const activeScreen = document.getElementById('quiz-active-screen');
+        const resultsScreen = document.getElementById('quiz-results-screen');
+        if (startScreen) startScreen.style.display = 'block';
+        if (activeScreen) activeScreen.style.display = 'none';
+        if (resultsScreen) resultsScreen.style.display = 'none';
+    }
+    // Add this right inside your main script block to ensure translation script has caught up
+window.addEventListener('load', () => {
+    if (typeof renderCard === 'function') {
+        renderCard();
+    }
+});
+</script>
+<script src="i18n/flashcards-i18n.js"></script>
+</body>
+</html>

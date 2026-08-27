@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Buddy - Minimalist Study Planner, Task Manager & AI Focus Hub</title>
+    <!-- Bootstrap 5.3 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-hover: #4f46e5;
+            --accent-glow: rgba(99, 102, 241, 0.25);
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            --card-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05), 0 0 1px 1px rgba(0, 0, 0, 0.03);
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-bs-theme="dark"] {
+            --bg-gradient: linear-gradient(135deg, #0b0f19 100%, #111827 100%);
+            --card-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.4), 0 0 1px 1px rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background 0.4s ease;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hover-lift {
+            transition: var(--transition-smooth);
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px -10px var(--accent-glow);
+        }
+
+        .navbar {
+            background-color: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--bs-border-color-translucent);
+            transition: var(--transition-smooth);
+        }
+
+        [data-bs-theme="dark"] .navbar {
+            background-color: rgba(11, 15, 25, 0.85);
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 50%, #3b82f6 100%);
+            color: #ffffff;
+            border-radius: 2rem;
+            padding: 4rem 3rem;
+            margin-top: 1.5rem;
+            box-shadow: 0 20px 40px -15px rgba(79, 70, 229, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .custom-card {
+            background-color: var(--bs-body-bg);
+            border: 1px solid var(--bs-border-color-translucent);
+            border-radius: 1.5rem;
+            box-shadow: var(--card-shadow);
+            padding: 2rem;
+            height: 100%;
+            transition: var(--transition-smooth);
+        }
+
+        .stat-card {
+            background: var(--bs-body-bg);
+            border: 1px solid var(--bs-border-color-translucent);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.85rem 1rem;
+            background: var(--bs-tertiary-bg);
+            border: 1px solid var(--bs-border-color);
+            border-radius: 1rem;
+            margin-bottom: 0.75rem;
+            transition: var(--transition-smooth);
+        }
+
+        .task-item:hover {
+            border-color: var(--primary-color);
+            transform: translateX(4px);
+        }
+
+        .task-item.completed span {
+            text-decoration: line-through;
+            opacity: 0.5;
+        }
+
+        .timer-display {
+            font-size: 4rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            letter-spacing: -2px;
+        }
+
+        .ai-chat-widget {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1050;
+        }
+
+        .ai-chat-btn {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.85rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .ai-chat-btn:hover {
+            transform: scale(1.1);
+            background: var(--primary-hover);
+        }
+
+        .ai-chat-box {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 380px;
+            max-height: 520px;
+            background: var(--bs-body-bg);
+            border: 1px solid var(--bs-border-color-translucent);
+            border-radius: 1.25rem;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .ai-chat-box.active {
+            display: flex;
+        }
+
+        .ai-chat-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 1.15rem;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ai-chat-body {
+            padding: 1rem;
+            flex-grow: 1;
+            height: 300px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chat-bubble {
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            max-width: 85%;
+            line-height: 1.4;
+        }
+
+        .chat-bubble.bot {
+            background: var(--bs-tertiary-bg);
+            align-self: flex-start;
+            border: 1px solid var(--bs-border-color);
+        }
+
+        .chat-bubble.user {
+            background: var(--primary-color);
+            color: white;
+            align-self: flex-end;
+        }
+
+        .ai-chat-footer {
+            padding: 0.85rem;
+            border-top: 1px solid var(--bs-border-color-translucent);
+            background: var(--bs-body-bg);
+            display: flex;
+            gap: 8px;
+        }
+
+        .suggestion-pill {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 50rem;
+            background: var(--bs-tertiary-bg);
+            border: 1px solid var(--bs-border-color);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            white-space: nowrap;
+        }
+
+        .suggestion-pill:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+
+   <!-- Navigation Bar -->
+<nav class="navbar navbar-expand-lg sticky-top py-2">
+    <div class="container">
+        <!-- Brand Logo -->
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="index.html">
+            <div class="bg-primary text-white p-1.5 rounded-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 35px; height: 35px;">
+                <i class="bi bi-journal-check fs-6"></i>
+            </div>
+            <span class="fs-5 tracking-tight" data-i18n="brand">Study Buddy</span>
+        </a>
+        
+        <!-- Right Action Controls (Dark Mode, Login, Language) -->
+        <div class="d-flex align-items-center gap-2 order-lg-last">
+            <!-- Dark Mode Toggle -->
+            <button id="darkModeToggle" class="btn btn-outline-secondary rounded-circle p-0 d-flex align-items-center justify-content-center border-0 bg-body-secondary" style="width: 36px; height: 36px; min-width: 36px;" title="Toggle Theme">
+                <i class="bi bi-moon-stars fs-6" id="darkModeIcon"></i>
+            </button>
+
+            <!-- Login / Profile Container -->
+            <div id="auth-nav-container" class="d-flex align-items-center"></div>
+
+            <!-- Multilingual Language Selector -->
+            <div class="dropdown">
+                <button class="btn btn-outline-secondary btn-sm dropdown-toggle rounded-pill px-2.5 py-1 fw-semibold d-flex align-items-center gap-1 border-0 bg-body-secondary shadow-none" type="button" data-bs-toggle="dropdown" style="height: 36px;">
+                    <i class="bi bi-translate text-primary"></i> <span id="currentLangLabel" class="small">EN</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 py-1" style="font-size: 0.875rem;">
+                    <li><button class="dropdown-item px-3 py-1.5" onclick="setLanguage('en')">English (EN)</button></li>
+                    <li><button class="dropdown-item px-3 py-1.5" onclick="setLanguage('bn')">বাংলা (BN)</button></li>
+                    <li><button class="dropdown-item px-3 py-1.5" onclick="setLanguage('ur')">اردو (UR)</button></li>
+                    <li><button class="dropdown-item px-3 py-1.5" onclick="setLanguage('es')">Español (ES)</button></li>
+                    <li><button class="dropdown-item px-3 py-1.5" onclick="setLanguage('zh')">中文 (ZH)</button></li>
+                </ul>
+            </div>
+
+            <!-- Mobile Hamburger Toggle -->
+            <button class="navbar-toggler border-0 shadow-none p-1 ms-1" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon" style="width: 1.25rem; height: 1.25rem;"></span>
+            </button>
+        </div>
+
+        <!-- Center Nav Links -->
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1 small">
+                <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="index.html"><i class="bi bi-house-door me-1"></i> <span data-i18n="home">Home</span></a></li>
+                <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="planner.html"><i class="bi bi-calendar-check me-1"></i> <span data-i18n="planner">Planner</span></a></li>
+                <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="analytics.html"><i class="bi bi-graph-up-arrow me-1"></i> <span data-i18n="analytics">Analytics</span></a></li>
+                <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="flashcards.html"><i class="bi bi-card-checklist me-1"></i> <span data-i18n="flashcards">Flashcards</span></a></li>
+                <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="focus.html"><i class="bi bi-headphones me-1"></i> <span data-i18n="focus">Focus Hub</span></a></li>
+                <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="library.html"><i class="bi bi-journal-bookmark me-1"></i> <span data-i18n="library">Library</span></a></li>
+                <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill active" href="peer-sync.html"><i class="bi bi-people me-1"></i> <span data-i18n="peerSync">Peer Sync</span></a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Application Container -->
+<main class="container my-4 flex-grow-1">
+    
+    <!-- Hero Section -->
+    <section id="hero" class="hero-section fade-in">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <span class="badge bg-white text-primary px-3 py-2 rounded-pill fw-semibold mb-3 shadow-sm">
+                    <i class="bi bi-lightbulb-fill me-1"></i> <span data-i18n="heroBadge">Minimalist Web-Based Study Planner & Task Manager</span>
+                </span>
+                <h1 class="display-5 fw-extrabold mb-3" data-i18n="heroQuote">"Focus on being productive instead of busy."</h1>
+                <p class="lead opacity-90 mb-4" data-i18n="heroDesc">Designed to reduce cognitive overload, eliminate digital multitasking distractions, and boost academic self-regulation.</p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="#tasks" class="btn btn-light text-primary fw-semibold px-4 py-2.5 rounded-pill shadow-sm">
+                        <i class="bi bi-rocket-takeoff me-1"></i> <span data-i18n="openTaskManager">Open Task Manager</span>
+                    </a>
+                    <a href="#pomodoro" class="btn btn-outline-light fw-semibold px-4 py-2.5 rounded-pill">
+                        <i class="bi bi-play-circle me-1"></i> <span data-i18n="startFocusTimer">Start Focus Timer</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+                <div class="card bg-white text-dark p-4 rounded-4 shadow-lg border-0 d-inline-block text-start hover-lift">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <div class="bg-primary-subtle text-primary p-2 rounded-3">
+                            <i class="bi bi-shield-check fs-4"></i>
+                        </div>
+                        <div>
+                            <div class="text-muted small fw-medium" data-i18n="projectScope">Project Scope</div>
+                            <div class="fs-6 fw-bold text-dark" data-i18n="uweMscIt">UWE MSc IT Dissertation</div>
+                        </div>
+                    </div>
+                    <hr class="my-2">
+                    <div class="text-muted small"><i class="bi bi-check-circle text-success me-1"></i> <span data-i18n="localStorageOnly">LocalStorage Client-Side Only</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Stats Overview Bar -->
+    <div class="row g-3 my-3 fade-in">
+        <div class="col-md-4">
+            <div class="stat-card d-flex align-items-center gap-3 hover-lift">
+                <div class="bg-primary-subtle text-primary p-3 rounded-4 fs-4"><i class="bi bi-list-check"></i></div>
+                <div>
+                    <div class="text-muted small fw-medium" data-i18n="totalStudyTasks">Total Study Tasks</div>
+                    <div class="fs-4 fw-bold" id="stat-total-tasks">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card d-flex align-items-center gap-3 hover-lift">
+                <div class="bg-success-subtle text-success p-3 rounded-4 fs-4"><i class="bi bi-check2-all"></i></div>
+                <div>
+                    <div class="text-muted small fw-medium" data-i18n="completedObjectives">Completed Objectives</div>
+                    <div class="fs-4 fw-bold" id="stat-completed-tasks">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card d-flex align-items-center gap-3 hover-lift">
+                <div class="bg-warning-subtle text-warning-emphasis p-3 rounded-4 fs-4"><i class="bi bi-fire"></i></div>
+                <div>
+                    <div class="text-muted small fw-medium" data-i18n="focusStreak">Focus Streak</div>
+                    <div class="fs-4 fw-bold" data-i18n="activeStreak">Active 🔥</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Feature Grid -->
+    <div class="row g-4 mt-2">
+        
+        <!-- Task Manager Section -->
+        <div class="col-lg-6" id="tasks">
+            <div class="custom-card hover-lift fade-in">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="h5 fw-bold mb-0 d-flex align-items-center gap-2">
+                        <i class="bi bi-check2-square text-primary fs-4"></i> <span data-i18n="studyTaskManager">Study Task Manager</span>
+                    </h3>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1.5 rounded-pill" id="task-counter" data-i18n="pendingCount">0 pending</span>
+                </div>
+                
+                <form id="task-form" class="input-group mb-3 shadow-sm">
+                    <input type="text" id="task-input" class="form-control form-control-lg fs-6" placeholder="Add study objective or task..." data-i18n="addTaskPlaceholder" required autocomplete="off">
+                    <button class="btn btn-primary px-4 fw-semibold" type="submit">
+                        <i class="bi bi-plus-lg me-1"></i> <span data-i18n="addBtn">Add</span>
+                    </button>
+                </form>
+
+                <div id="task-list" style="max-height: 280px; overflow-y: auto; padding-right: 4px;">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Pomodoro Focus Timer Section -->
+        <div class="col-lg-6" id="pomodoro">
+            <div class="custom-card hover-lift fade-in text-center d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="h5 fw-bold mb-0 text-start d-flex align-items-center gap-2">
+                            <i class="bi bi-stopwatch text-primary fs-4"></i> <span data-i18n="pomodoroTitle">Pomodoro Focus Timer</span>
+                        </h3>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" class="btn btn-outline-primary active" id="mode-pomodoro" data-i18n="mode25">25m</button>
+                            <button type="button" class="btn btn-outline-primary" id="mode-short-break" data-i18n="mode5">5m</button>
+                            <button type="button" class="btn btn-outline-primary" id="mode-long-break" data-i18n="mode15">15m</button>
+                        </div>
+                    </div>
+                    <p class="text-muted small text-start mb-2" data-i18n="pomodoroDesc">Break study sessions into focused intervals with short rest breaks to combat cognitive fatigue</p>
+                </div>
+                
+                <div class="timer-display my-2" id="timer-text">25:00</div>
+                
+                <div class="d-flex justify-content-center gap-2 mt-2">
+                    <button id="timer-start" class="btn btn-primary px-4 py-2 fw-semibold rounded-pill shadow-sm">
+                        <i class="bi bi-play-fill me-1"></i> <span data-i18n="startBtn">Start</span>
+                    </button>
+                    <button id="timer-pause" class="btn btn-outline-secondary px-4 py-2 fw-semibold rounded-pill">
+                        <i class="bi bi-pause-fill me-1"></i> <span data-i18n="pauseBtn">Pause</span>
+                    </button>
+                    <button id="timer-reset" class="btn btn-outline-danger px-3 py-2 rounded-pill" title="Reset Timer">
+                        <i class="bi bi-arrow-counterclockwise fs-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weekly Progress Tracker Section -->
+        <div class="col-lg-6" id="progress">
+            <div class="custom-card hover-lift fade-in">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="h5 fw-bold mb-0 d-flex align-items-center gap-2">
+                        <i class="bi bi-graph-up-arrow text-primary fs-4"></i> <span data-i18n="weeklyProgressTitle">Weekly Progress Overview</span>
+                    </h3>
+                    <span class="text-muted small fw-semibold" id="progress-percentage" data-i18n="progressCompleted">0% Completed</span>
+                </div>
+                <p class="text-muted small mb-4" data-i18n="weeklyProgressDesc">Monitor self-regulation milestones and task consistency throughout your academic week.</p>
+                <div class="progress shadow-sm mb-3" style="height: 14px; border-radius: 7px;">
+                    <div id="progress-bar" class="progress-bar bg-primary progress-bar-striped progress-bar-animated rounded-pill" role="progressbar" style="width: 0%;"></div>
+                </div>
+                <div class="d-flex justify-content-between text-muted small">
+                    <span><i class="bi bi-circle-fill text-primary small me-1"></i> <span data-i18n="goalTracking">Goal Tracking</span></span>
+                    <span data-i18n="minimalistProd">Minimalist Productivity</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Testing and Usability Evaluation Section -->
+        <div class="col-lg-6" id="evaluation">
+            <div class="custom-card hover-lift fade-in">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="h5 fw-bold mb-0 d-flex align-items-center gap-2">
+                        <i class="bi bi-clipboard2-check text-primary fs-4"></i> <span data-i18n="usabilityTitle">Usability & Testing</span>
+                    </h3>
+                    <span class="badge bg-warning-subtle text-warning-emphasis px-2 py-1 rounded-pill" data-i18n="susEval">SUS Evaluation</span>
+                </div>
+                <p class="text-muted small mb-3" data-i18n="usabilityDesc">Built for structured user testing sessions measuring task completion and system usability</p>
+                <div class="p-3 bg-tertiary rounded-3 border border-secondary-subtle">
+                    <ul class="list-unstyled mb-0 small text-muted d-flex flex-column gap-2">
+                        <li><i class="bi bi-check-circle-fill text-primary me-2"></i> <span data-i18n="susPoint1">System Usability Scale (SUS) assessment ready</span></li>
+                        <li><i class="bi bi-check-circle-fill text-primary me-2"></i> <span data-i18n="susPoint2">Minimalist interface eliminating unnecessary features</span></li>
+                        <li><i class="bi bi-check-circle-fill text-primary me-2"></i> <span data-i18n="susPoint3">Local data persistence</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<!-- Floating AI Chat Widget -->
+<div class="ai-chat-widget">
+    <div class="ai-chat-box" id="aiChatBox">
+        <div class="ai-chat-header">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-robot fs-5"></i>
+                <span data-i18n="aiAdvisorTitle">Study Buddy AI Advisor</span>
+            </div>
+            <button class="btn btn-sm text-white p-0 border-0" id="closeChatBtn"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="ai-chat-body" id="aiChatBody">
+            <div class="chat-bubble bot" data-i18n="aiWelcomeMsg">
+                Hello! I'm your Study Buddy AI assistant. Ask me anything about your study plan, Pomodoro pacing, or time management tips!
+            </div>
+        </div>
+        <!-- Quick Suggestion Pills -->
+        <div class="px-3 py-1.5 d-flex gap-1 overflow-x-auto bg-body-secondary border-top">
+            <span class="suggestion-pill" onclick="sendSuggestion('Study tips')" data-i18n="pillStudyTips">📚 Study Tips</span>
+            <span class="suggestion-pill" onclick="sendSuggestion('Focus pacing')" data-i18n="pillFocusPacing">⏱️ Focus Pacing</span>
+            <span class="suggestion-pill" onclick="sendSuggestion('Beat procrastination')" data-i18n="pillProcrastination">💡 Beat Procrastination</span>
+        </div>
+        <div class="ai-chat-footer">
+            <input type="text" id="aiChatInput" class="form-control form-control-sm" placeholder="Ask study tip..." data-i18n="askPlaceholder" autocomplete="off">
+            <button class="btn btn-primary btn-sm px-3" id="aiSendBtn"><i class="bi bi-send-fill"></i></button>
+        </div>
+    </div>
+    <button class="ai-chat-btn" id="aiChatToggleBtn" title="Open AI Study Assistant">
+        <i class="bi bi-chat-dots-fill"></i>
+    </button>
+</div>
+
+<!-- Mandatory Consent Modal -->
+<div class="modal fade" id="consentModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold" data-i18n="modalTitle">Welcome to Study Buddy</h5>
+            </div>
+            <div class="modal-body py-3">
+                <p class="text-muted small mb-3" data-i18n="modalDesc">Before you continue browsing or accessing our portal, please review and accept our mandatory terms and data privacy policies:</p>
+                <div class="bg-body-secondary p-3 rounded-3 small text-muted mb-3" style="max-height: 120px; overflow-y: auto;">
+                    <ul class="mb-0 ps-3">
+                        <li data-i18n="modalBullet1">We use local browser storage to securely save your tasks and authentication credentials</li>
+                        <li data-i18n="modalBullet2">You can sign in or register an account to view and utilize application features across sessions</li>
+                        <li data-i18n="modalBullet3">Data entered remains locally on your device for session persistence</li>
+                    </ul>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="acceptConsentCheck">
+                    <label class="form-check-label small fw-semibold" for="acceptConsentCheck" data-i18n="modalCheckbox">
+                        I have read, understood, and accept the Terms of Service and Privacy Policy.
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-primary w-100 rounded-pill" id="acceptConsentBtn" data-i18n="modalAgreeBtn" disabled>Agree & Proceed</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-body border-top py-5 mt-auto">
+    <div class="container">
+        <div class="row g-4 mb-4">
+            <div class="col-lg-4">
+                <h5 class="fw-bold text-body d-flex align-items-center gap-2 mb-3">
+                    <i class="bi bi-journal-check text-primary"></i> <span data-i18n="brand">Study Buddy</span>
+                </h5>
+                <p class="text-muted small mb-3" data-i18n="footerBrandDesc">A minimalist web-based study planner and task manager designed to combat student digital overload</p>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h6 class="fw-bold small text-uppercase text-body mb-3" data-i18n="footerQuickLinks">Quick Links</h6>
+                <ul class="list-unstyled d-flex flex-column gap-2 small text-muted">
+                    <li><a href="index.html" class="text-decoration-none text-muted" data-i18n="homeOverview">Home Overview</a></li>
+                    <li><a href="planner.html" class="text-decoration-none text-muted" data-i18n="planner">Study Planner</a></li>
+                    <li><a href="index.html#tasks" class="text-decoration-none text-muted" data-i18n="taskManagerLink">Task Manager</a></li>
+                    <li><a href="index.html#pomodoro" class="text-decoration-none text-muted" data-i18n="pomodoroTimerLink">Pomodoro Timer</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h6 class="fw-bold small text-uppercase text-body mb-3" data-i18n="footerResearch">Research</h6>
+                <ul class="list-unstyled d-flex flex-column gap-2 small text-muted">
+                    <li><a href="analytics.html" class="text-decoration-none text-muted" data-i18n="advancedAnalytics">Advanced Analytics</a></li>
+                    <li><a href="resources.html" class="text-decoration-none text-muted" data-i18n="litResources">Literature & Resources</a></li>
+                    <li><a href="evaluation.html" class="text-decoration-none text-muted" data-i18n="evaluation">Evaluation</a></li>
+                    <li><a href="login.html" class="text-decoration-none text-muted" data-i18n="studentLogin">Student Login</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-4">
+                <h6 class="fw-bold small text-uppercase text-body mb-3" data-i18n="footerAcademicContext">Academic Context</h6>
+                <p class="text-muted small mb-2"><i class="bi bi-mortarboard-fill text-primary me-1"></i> <span data-i18n="uweBristol">University of the West of England (UWE Bristol)</span></p>
+                <p class="text-muted small mb-2"><i class="bi bi-book-fill text-primary me-1"></i> <span data-i18n="dissertationProject">MSc Information Technology Dissertation Project</span></p>
+            </div>
+        </div>
+        <hr class="text-muted opacity-25">
+        <div class="row align-items-center gy-3">
+            <div class="col-md-6 text-center text-md-start text-muted small">
+                <p class="mb-0" data-i18n="footerCopyright">&copy; 2026 Study Buddy Project. All rights reserved. [Mati Rehman]</p>
+            </div>
+            <div class="col-md-6 text-center text-md-end text-muted small">
+                <span class="text-primary fw-medium" data-i18n="footerToolTag">Minimalist Student Success Tool</span>
+            </div>
+        </div>
+    </div>
+</footer>
+<!-- Bootstrap 5 JS Bundle CDN -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Full Application JavaScript Logic -->
+<script>
+    // Global Helper Functions
+    function escapeHTML(str) {
+        if (!str) return '';
+        return str.replace(/[&<>'"]/g, 
+            tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+        );
+    }
+
+    function logoutUser() {
+        localStorage.removeItem('study_buddy_logged_user');
+        window.location.reload();
+    }
+
+    function updateThemeIcon(theme) {
+        const icon = document.getElementById('darkModeIcon');
+        if (icon) {
+            icon.className = theme === 'dark' ? 'bi bi-sun-fill fs-6 text-warning' : 'bi bi-moon-stars fs-6';
+        }
+    }
+
+    // Global Chat Suggestion Handler & Natural Conversational AI Engine
+    window.sendSuggestion = function(topic) {
+        const aiChatInput = document.getElementById('aiChatInput');
+        if (aiChatInput) {
+            aiChatInput.value = topic;
+            handleChatSubmission();
+        }
+    };
+
+    function handleChatSubmission() {
+        const aiChatInput = document.getElementById('aiChatInput');
+        const aiChatBody = document.getElementById('aiChatBody');
+        if (!aiChatInput || !aiChatBody) return;
+
+        const query = aiChatInput.value.trim();
+        if (!query) return;
+
+        // Append user message bubble
+        const userBubble = document.createElement('div');
+        userBubble.className = 'chat-bubble user';
+        userBubble.textContent = query;
+        aiChatBody.appendChild(userBubble);
+        aiChatInput.value = '';
+        aiChatBody.scrollTop = aiChatBody.scrollHeight;
+
+        // Simulate intelligent, natural conversational responses
+        setTimeout(() => {
+            const botBubble = document.createElement('div');
+            botBubble.className = 'chat-bubble bot';
+            botBubble.textContent = getNaturalAIResponse(query);
+            aiChatBody.appendChild(botBubble);
+            aiChatBody.scrollTop = aiChatBody.scrollHeight;
+        }, 500);
+    }
+
+    function getNaturalAIResponse(input) {
+    const text = input.toLowerCase();
+
+    // Real, natural greetings (Multilingual via i18n)
+    if (text.match(/^(hi|hello|hey|greetings|good morning|good afternoon|good evening|হ্যালো|سلام|hola|你好)/)) {
+        return t('aiGreeting');
+    }
+    if (text.includes("how are you") || text.includes("how's it going") || text.includes("কেমন আছেন") || text.includes("cómo estás") || text.includes("你好吗")) {
+        return t('aiHowAreYou');
+    }
+    if (text.includes("thank") || text.includes("thanks") || text.includes("ধন্যবাদ") || text.includes("شکریہ") || text.includes("gracias") || text.includes("谢谢")) {
+        return t('aiThanks');
+    }
+
+    // Study & Productivity Logic
+    if (text.includes('study') || text.includes('tip') || text.includes('পড়াশোনা') || text.includes('مطالعہ') || text.includes('estudio') || text.includes('学习')) {
+        return t('aiStudyTipResponse');
+    }
+    if (text.includes('pace') || text.includes('focus') || text.includes('pacing') || text.includes('ফোকাস') || text.includes('توجہ') || text.includes('enfoque') || text.includes('专注')) {
+        return t('aiFocusResponse');
+    }
+    if (text.includes('procrastin') || text.includes('lazy') || text.includes('stuck') || text.includes('অলস') || text.includes('سست') || text.includes('perezoso') || text.includes('拖延')) {
+        return t('aiProcrastinationResponse');
+    }
+
+    // Default dynamic fallback with input retention
+    return `That's a solid point about "${input}". Staying organized with your checklist and timing your focus sessions will make a huge difference. Need help setting up a timer session?`;
+}
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // 1. Mandatory Consent Modal Enforcement
+        const consentModalEl = document.getElementById('consentModal');
+        if (consentModalEl) {
+            const consentModal = new bootstrap.Modal(consentModalEl);
+            const acceptCheck = document.getElementById('acceptConsentCheck');
+            const acceptBtn = document.getElementById('acceptConsentBtn');
+
+            if (!localStorage.getItem('study_buddy_consent')) {
+                consentModal.show();
+            }
+
+            if (acceptCheck && acceptBtn) {
+                acceptCheck.addEventListener('change', () => {
+                    acceptBtn.disabled = !acceptCheck.checked;
+                });
+
+                acceptBtn.addEventListener('click', () => {
+                    localStorage.setItem('study_buddy_consent', 'true');
+                    consentModal.hide();
+                });
+            }
+        }
+
+        // 2. Dynamic User Account & Navigation State Loader
+        const authContainer = document.getElementById('auth-nav-container');
+        const loggedUserJson = localStorage.getItem('study_buddy_logged_user');
+        let loggedUser = null;
+
+        try {
+            if (loggedUserJson && loggedUserJson !== 'null' && loggedUserJson !== 'undefined') {
+                loggedUser = JSON.parse(loggedUserJson);
+            }
+        } catch (e) {
+            console.error("Error parsing logged user", e);
+        }
+
+        if (authContainer) {
+            if (loggedUser && loggedUser.name) {
+                authContainer.innerHTML = `
+                    <div class="dropdown">
+                        <button class="btn btn-outline-primary d-flex align-items-center gap-2 rounded-pill px-3 py-1.5 dropdown-toggle shadow-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle fs-5"></i>
+                            <span class="fw-medium">${escapeHTML(loggedUser.name)}</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+                            <li><h6 class="dropdown-header small text-muted">${escapeHTML(loggedUser.email || loggedUser.phone || 'Student')}</h6></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item small py-2" href="#tasks"><i class="bi bi-check2-square me-2 text-primary"></i>My Tasks</a></li>
+                            <li><a class="dropdown-item small py-2" href="#progress"><i class="bi bi-graph-up me-2 text-primary"></i>My Progress</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><button class="dropdown-item small py-2 text-danger" onclick="logoutUser()"><i class="bi bi-box-arrow-right me-2"></i>Logout</button></li>
+                        </ul>
+                    </div>
+                `;
+            } else {
+                authContainer.innerHTML = `
+                    <a href="login.html" class="btn btn-primary d-flex align-items-center gap-2 rounded-pill px-3 py-2 shadow-sm text-nowrap" title="Student Login Portal">
+                        <i class="bi bi-person-circle fs-5"></i>
+                        <span class="fw-medium">Login</span>
+                    </a>
+                `;
+            }
+        }
+
+        // 3. Dark Mode Initialization & Toggle
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const htmlElement = document.documentElement;
+
+        const currentTheme = localStorage.getItem('study_buddy_theme') || 'light';
+        htmlElement.setAttribute('data-bs-theme', currentTheme);
+        updateThemeIcon(currentTheme);
+
+        if (darkModeToggle) {
+            darkModeToggle.addEventListener('click', () => {
+                const activeTheme = htmlElement.getAttribute('data-bs-theme');
+                const newTheme = activeTheme === 'light' ? 'dark' : 'light';
+                htmlElement.setAttribute('data-bs-theme', newTheme);
+                localStorage.setItem('study_buddy_theme', newTheme);
+                updateThemeIcon(newTheme);
+            });
+        }
+
+        // 4. AI Chat Widget Toggle & Interaction bindings
+        const aiChatToggleBtn = document.getElementById('aiChatToggleBtn');
+        const aiChatBox = document.getElementById('aiChatBox');
+        const closeChatBtn = document.getElementById('closeChatBtn');
+        const aiSendBtn = document.getElementById('aiSendBtn');
+        const aiChatInput = document.getElementById('aiChatInput');
+
+        if (aiChatToggleBtn && aiChatBox) {
+            aiChatToggleBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                aiChatBox.classList.toggle('active');
+            });
+        }
+
+        if (closeChatBtn && aiChatBox) {
+            closeChatBtn.addEventListener('click', () => {
+                aiChatBox.classList.remove('active');
+            });
+        }
+
+        if (aiSendBtn) {
+            aiSendBtn.addEventListener('click', handleChatSubmission);
+        }
+
+        if (aiChatInput) {
+            aiChatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    handleChatSubmission();
+                }
+            });
+        }
+
+        // 5. Task Manager & Progress Logic
+        const taskForm = document.getElementById('task-form');
+        const taskInput = document.getElementById('task-input');
+        const taskList = document.getElementById('task-list');
+        const statTotalTasks = document.getElementById('stat-total-tasks');
+        const statCompletedTasks = document.getElementById('stat-completed-tasks');
+        const taskCounter = document.getElementById('task-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const progressPercentage = document.getElementById('progress-percentage');
+
+        let tasks = JSON.parse(localStorage.getItem('study_buddy_tasks')) || [
+            { id: 1, text: 'Complete UWE Dissertation Literature Review', completed: false },
+            { id: 2, text: 'Run System Usability Scale (SUS) test session', completed: true }
+        ];
+
+        function saveAndRenderTasks() {
+            localStorage.setItem('study_buddy_tasks', JSON.stringify(tasks));
+            renderTasks();
+        }
+
+        function renderTasks() {
+            if (!taskList) return;
+            taskList.innerHTML = '';
+            let completedCount = 0;
+
+            if (tasks.length === 0) {
+                taskList.innerHTML = `<div class="text-center text-muted small py-3" data-i18n="noTasksMsg">No tasks added yet. Add a study objective above!</div>`;
+            }
+
+            tasks.forEach((task) => {
+                if (task.completed) completedCount++;
+                
+                const div = document.createElement('div');
+                div.className = `task-item ${task.completed ? 'completed' : ''}`;
+                div.innerHTML = `
+                    <div class="d-flex align-items-center gap-2 overflow-hidden">
+                        <input class="form-check-input flex-shrink-0 m-0" type="checkbox" ${task.completed ? 'checked' : ''} onclick="toggleTask(${task.id})">
+                        <span class="text-truncate small fw-medium">${escapeHTML(task.text)}</span>
+                    </div>
+                    <button class="btn btn-sm text-danger p-0 border-0 flex-shrink-0" onclick="deleteTask(${task.id})" title="Delete Task">
+                        <i class="bi bi-trash fs-6"></i>
+                    </button>
+                `;
+                taskList.appendChild(div);
+            });
+
+            const total = tasks.length;
+            if (statTotalTasks) statTotalTasks.textContent = total;
+            if (statCompletedTasks) statCompletedTasks.textContent = completedCount;
+            if (taskCounter) taskCounter.textContent = `${total - completedCount} pending`;
+
+            const percent = total > 0 ? Math.round((completedCount / total) * 100) : 0;
+            if (progressBar) progressBar.style.width = `${percent}%`;
+            if (progressPercentage) progressPercentage.textContent = `${percent}% Completed`;
+        }
+
+        window.toggleTask = function(id) {
+            tasks = tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+            saveAndRenderTasks();
+        };
+
+        window.deleteTask = function(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            saveAndRenderTasks();
+        };
+
+        if (taskForm && taskInput) {
+            taskForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const text = taskInput.value.trim();
+                if (text) {
+                    tasks.push({ id: Date.now(), text, completed: false });
+                    taskInput.value = '';
+                    saveAndRenderTasks();
+                }
+            });
+        }
+
+        renderTasks();
+
+        // 6. Pomodoro Timer Logic
+        let timerInterval = null;
+        let totalSeconds = 25 * 60;
+        const timerText = document.getElementById('timer-text');
+        const timerStart = document.getElementById('timer-start');
+        const timerPause = document.getElementById('timer-pause');
+        const timerReset = document.getElementById('timer-reset');
+        
+        const btnPomodoro = document.getElementById('mode-pomodoro');
+        const btnShortBreak = document.getElementById('mode-short-break');
+        const btnLongBreak = document.getElementById('mode-long-break');
+
+        function updateTimerDisplay() {
+            if (!timerText) return;
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            timerText.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        function setTimerMode(seconds, activeBtn) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            totalSeconds = seconds;
+            updateTimerDisplay();
+
+            [btnPomodoro, btnShortBreak, btnLongBreak].forEach(b => {
+                if (b) b.classList.remove('active');
+            });
+            if (activeBtn) activeBtn.classList.add('active');
+        }
+
+        if (btnPomodoro) btnPomodoro.addEventListener('click', () => setTimerMode(25 * 60, btnPomodoro));
+        if (btnShortBreak) btnShortBreak.addEventListener('click', () => setTimerMode(5 * 60, btnShortBreak));
+        if (btnLongBreak) btnLongBreak.addEventListener('click', () => setTimerMode(15 * 60, btnLongBreak));
+
+        if (timerStart) {
+            timerStart.addEventListener('click', () => {
+                if (timerInterval) return;
+                timerInterval = setInterval(() => {
+                    if (totalSeconds > 0) {
+                        totalSeconds--;
+                        updateTimerDisplay();
+                    } else {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                        alert('Focus session complete! Take a well-deserved break.');
+                    }
+                }, 1000);
+            });
+        }
+
+        if (timerPause) {
+            timerPause.addEventListener('click', () => {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            });
+        }
+
+        if (timerReset) {
+            timerReset.addEventListener('click', () => {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                totalSeconds = (btnPomodoro && btnPomodoro.classList.contains('active')) ? 25 * 60 : ((btnShortBreak && btnShortBreak.classList.contains('active')) ? 5 * 60 : 15 * 60);
+                updateTimerDisplay();
+            });
+        }
+
+        updateTimerDisplay();
+    });
+</script>
+
+<!-- Multilingual Translation Script -->
+<script src="i18n.js"></script>
+</body>
+</html>

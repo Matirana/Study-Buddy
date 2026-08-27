@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Buddy - Student Profile &amp; Account Settings</title>
+    <!-- Bootstrap 5.3 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-hover: #4f46e5;
+            --accent-glow: rgba(99, 102, 241, 0.25);
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            --card-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05), 0 0 1px 1px rgba(0, 0, 0, 0.03);
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-bs-theme="dark"] {
+            --bg-gradient: linear-gradient(135deg, #0b0f19 100%, #111827 100%);
+            --card-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.4), 0 0 1px 1px rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .custom-card {
+            background-color: var(--bs-body-bg);
+            border: 1px solid var(--bs-border-color-translucent);
+            border-radius: 1.5rem;
+            box-shadow: var(--card-shadow);
+            padding: 2.25rem;
+            height: 100%;
+        }
+
+        .profile-avatar {
+            width: 90px;
+            height: 90px;
+            background: var(--primary-color);
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            box-shadow: 0 10px 25px var(--accent-glow);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg sticky-top py-3 border-bottom bg-body">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="index.html">
+                <div class="bg-primary text-white p-2 rounded-3 d-flex align-items-center justify-content-center shadow-sm">
+                    <i class="bi bi-journal-check fs-5"></i>
+                </div>
+                <span class="fs-4 tracking-tight">Study Buddy</span>
+            </a>
+            <div class="d-flex align-items-center gap-2">
+                <button id="darkModeToggle" class="btn btn-outline-secondary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" title="Toggle Theme">
+                    <i class="bi bi-moon-stars fs-6" id="darkModeIcon"></i>
+                </button>
+                <a href="index.html" class="btn btn-outline-primary rounded-pill px-4 fw-semibold btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Dashboard
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="container my-5 flex-grow-1">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                
+                <!-- Success Alert -->
+                <div id="profile-alert" class="alert alert-success d-none shadow-sm rounded-4 p-3 mb-4" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i> <span id="alert-msg">Profile information updated successfully!</span>
+                </div>
+
+                <!-- Profile Management Card -->
+                <div class="custom-card mb-4">
+                    <div class="d-flex align-items-center gap-4 mb-4 pb-4 border-bottom">
+                        <div class="profile-avatar" id="avatar-initials">SB</div>
+                        <div>
+                            <h1 class="h4 fw-bold mb-1" id="profile-name-display">Student Account</h1>
+                            <p class="text-muted small mb-0"><i class="bi bi-mortarboard-fill text-primary me-1"></i> University of the West of England (UWE Bristol) • MSc IT Student</p>
+                        </div>
+                    </div>
+
+                    <form id="profile-form">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="profile-name" class="form-label small fw-semibold">Full Name</label>
+                                <input type="text" class="form-control" id="profile-name" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="profile-gender" class="form-label small fw-semibold">Gender</label>
+                                <select class="form-select" id="profile-gender">
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other / Prefer not to say</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="profile-email" class="form-label small fw-semibold">Student Email Address</label>
+                                <input type="email" class="form-control" id="profile-email" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="profile-phone" class="form-label small fw-semibold">Contact Phone Number</label>
+                                <input type="tel" class="form-control" id="profile-phone" required>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                            <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm">
+                                <i class="bi bi-save me-1"></i> Save Changes
+                            </button>
+                            <button type="button" class="btn btn-outline-danger rounded-pill px-4 fw-semibold btn-sm" onclick="handleLogout()">
+                                <i class="bi bi-box-arrow-right me-1"></i> Sign Out Session
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Account Security & Stats Box -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="custom-card py-4">
+                            <h3 class="h6 fw-bold text-muted text-uppercase mb-2">Storage Status</h3>
+                            <div class="fs-4 fw-extrabold text-primary mb-1">LocalStorage Active</div>
+                            <p class="text-muted small mb-0">Session credentials and user preferences are securely saved on your local browser.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="custom-card py-4">
+                            <h3 class="h6 fw-bold text-muted text-uppercase mb-2">Data Privacy Compliance</h3>
+                            <div class="fs-4 fw-extrabold text-success mb-1">GDPR Compliant</div>
+                            <p class="text-muted small mb-0">Full compliance with user consent and data sovereignty requirements.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dissertation Tester Utilities Box -->
+                <div class="custom-card border-warning-subtle">
+                    <h3 class="h5 fw-bold mb-3"><i class="bi bi-tools text-warning me-2"></i> Dissertation Testing Utilities</h3>
+                    <p class="text-muted small mb-4">Use these tools to manage testing data between participant sessions. Exporting data will allow you to analyze the academic self-regulation metrics and SUS scores offline.</p>
+                    
+                    <div class="d-flex flex-wrap gap-3">
+                        <button onclick="exportData()" class="btn btn-outline-secondary fw-semibold rounded-pill px-4">
+                            <i class="bi bi-download me-2"></i> Export Test Data (JSON)
+                        </button>
+                        <button onclick="resetData()" class="btn btn-danger fw-semibold rounded-pill px-4">
+                            <i class="bi bi-trash3-fill me-2"></i> Factory Reset / Clear App
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-body border-top py-4 mt-auto">
+        <div class="container text-center text-muted small">
+            <p class="mb-0">&copy; 2026 Study Buddy Project | University of the West of England (UWE Bristol)</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Profile & Utilities Management Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Theme setup
+            const currentTheme = localStorage.getItem('study_buddy_theme') || 'light';
+            document.documentElement.setAttribute('data-bs-theme', currentTheme);
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            const darkModeIcon = document.getElementById('darkModeIcon');
+            
+            if (currentTheme === 'dark') darkModeIcon.className = 'bi bi-sun-fill fs-6 text-warning';
+
+            darkModeToggle.addEventListener('click', () => {
+                const activeTheme = document.documentElement.getAttribute('data-bs-theme');
+                const newTheme = activeTheme === 'light' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-bs-theme', newTheme);
+                localStorage.setItem('study_buddy_theme', newTheme);
+                darkModeIcon.className = newTheme === 'dark' ? 'bi bi-sun-fill fs-6 text-warning' : 'bi bi-moon-stars fs-6';
+            });
+
+            // Load logged-in user data
+            const loggedUserJson = localStorage.getItem('study_buddy_logged_user');
+            if (!loggedUserJson) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            let user = JSON.parse(loggedUserJson);
+            
+            document.getElementById('profile-name').value = user.name || '';
+            document.getElementById('profile-email').value = user.email || '';
+            document.getElementById('profile-phone').value = user.phone || '';
+            if (user.gender) document.getElementById('profile-gender').value = user.gender;
+            
+            document.getElementById('profile-name-display').textContent = user.name || 'Student Account';
+            
+            // Set initials avatar
+            const initials = user.name ? user.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'SB';
+            document.getElementById('avatar-initials').textContent = initials;
+
+            // Handle Profile Update
+            const profileForm = document.getElementById('profile-form');
+            const alertBox = document.getElementById('profile-alert');
+
+            profileForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                user.name = document.getElementById('profile-name').value.trim();
+                user.email = document.getElementById('profile-email').value.trim().toLowerCase();
+                user.phone = document.getElementById('profile-phone').value.trim();
+                user.gender = document.getElementById('profile-gender').value;
+
+                // Update session storage
+                localStorage.setItem('study_buddy_logged_user', JSON.stringify(user));
+
+                // Update permanent users list
+                let users = JSON.parse(localStorage.getItem('study_buddy_users')) || [];
+                const index = users.findIndex(u => u.email === user.email || u.phone === user.phone);
+                if (index !== -1) {
+                    users[index] = { ...users[index], ...user };
+                    localStorage.setItem('study_buddy_users', JSON.stringify(users));
+                }
+
+                document.getElementById('profile-name-display').textContent = user.name;
+                document.getElementById('avatar-initials').textContent = user.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+
+                // Show alert
+                document.getElementById('alert-msg').textContent = 'Profile information updated successfully!';
+                alertBox.classList.remove('d-none');
+                alertBox.classList.remove('alert-warning');
+                alertBox.classList.add('alert-success');
+                setTimeout(() => alertBox.classList.add('d-none'), 3000);
+            });
+        });
+
+        function handleLogout() {
+            localStorage.removeItem('study_buddy_logged_user');
+            window.location.href = 'login.html';
+        }
+
+        // --- NEW TESTING UTILITIES ---
+
+        function exportData() {
+            // Gather all relevant keys for dissertation data collection
+            const exportObject = {
+                timestamp: new Date().toISOString(),
+                user: JSON.parse(localStorage.getItem('study_buddy_logged_user') || 'null'),
+                tasks: JSON.parse(localStorage.getItem('study_buddy_tasks') || '[]'),
+                schedule: JSON.parse(localStorage.getItem('study_buddy_schedule') || '[]'),
+                sus_evaluations: JSON.parse(localStorage.getItem('study_buddy_evaluations') || '[]')
+            };
+
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportObject, null, 2));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "study_buddy_participant_data_" + new Date().getTime() + ".json");
+            document.body.appendChild(downloadAnchorNode); 
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+
+            alert("Data exported successfully! Check your downloads folder.");
+        }
+
+        function resetData() {
+            const confirmReset = confirm("WARNING: This will delete ALL users, tasks, schedules, and evaluation data on this browser. This cannot be undone. \n\nAre you sure you want to proceed for a new participant session?");
+            
+            if (confirmReset) {
+                // Clear the whole storage
+                localStorage.clear();
+                alert("All system data has been factory reset. You will now be redirected to the login page.");
+                window.location.href = 'login.html';
+            }
+        }
+    </script>
+    <script src="i18n.js"></script>
+</body>
+</html>

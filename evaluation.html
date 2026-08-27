@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="susPageTitle">Study Buddy - System Usability Scale (SUS) Evaluation</title>
+    <!-- Bootstrap 5.3 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-hover: #4f46e5;
+            --accent-glow: rgba(99, 102, 241, 0.25);
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            --card-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05), 0 0 1px 1px rgba(0, 0, 0, 0.03);
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-bs-theme="dark"] {
+            --bg-gradient: linear-gradient(135deg, #0b0f19 0%, #111827 100%);
+            --card-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5), 0 0 1px 1px rgba(255, 255, 255, 0.07);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background 0.4s ease;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hover-lift {
+            transition: var(--transition-smooth);
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px -10px var(--accent-glow);
+        }
+
+        .navbar {
+            background-color: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--bs-border-color-translucent);
+            transition: var(--transition-smooth);
+        }
+
+        [data-bs-theme="dark"] .navbar {
+            background-color: rgba(11, 15, 25, 0.85);
+        }
+
+        .custom-card {
+            background-color: var(--bs-body-bg);
+            border: 1px solid var(--bs-border-color-translucent);
+            border-radius: 1.5rem;
+            box-shadow: var(--card-shadow);
+            padding: 2.5rem;
+            transition: var(--transition-smooth);
+        }
+
+        .sus-question-row {
+            padding: 1.25rem 0;
+            border-bottom: 1px solid var(--bs-border-color-translucent);
+            transition: var(--transition-smooth);
+        }
+
+        .sus-question-row:hover {
+            background-color: var(--bs-tertiary-bg);
+            border-radius: 0.75rem;
+            padding-left: 0.75rem;
+            padding-right: 0.75rem;
+        }
+
+        .sus-question-row:last-child {
+            border-bottom: none;
+        }
+
+        .benchmark-badge {
+            font-size: 0.75rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 50rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+<nav class="navbar navbar-expand-lg sticky-top py-2">
+    <div class="container">
+        <!-- Brand Logo -->
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="index.html">
+            <div class="bg-primary text-white p-1.5 rounded-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 35px; height: 35px;">
+                <i class="bi bi-journal-check fs-6"></i>
+            </div>
+            <span class="fs-5 tracking-tight" data-i18n="brand">Study Buddy</span>
+        </a>
+        
+        <!-- Right Action Controls (Dark Mode, Login, Language) -->
+        <div class="d-flex align-items-center gap-2 order-lg-last">
+            <!-- Dark Mode Toggle -->
+            <button id="darkModeToggle" class="btn btn-outline-secondary rounded-circle p-0 d-flex align-items-center justify-content-center border-0 bg-body-secondary" style="width: 36px; height: 36px; min-width: 36px;" title="Toggle Theme" data-i18n="tooltipToggleTheme" data-i18n-attr="title">
+                <i class="bi bi-moon-stars fs-6" id="darkModeIcon"></i>
+            </button>
+
+            <!-- Login / Profile Container -->
+            <div id="auth-nav-container" class="d-flex align-items-center"></div>
+
+            <!-- Multilingual Language Selector -->
+            <div class="dropdown">
+                <button class="btn btn-outline-secondary btn-sm dropdown-toggle rounded-pill px-2.5 py-1 fw-semibold d-flex align-items-center gap-1 border-0 bg-body-secondary shadow-none" type="button" data-bs-toggle="dropdown" style="height: 36px;">
+                    <i class="bi bi-translate text-primary"></i> <span id="currentLangLabel" class="small">EN</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 py-1" style="font-size: 0.875rem;">
+                    <li><button class="dropdown-item px-3 py-1.5" onclick="setLanguage('en')">English (EN)</button></li>
+                    <li><button class="dropdown-item px-3 py-1.5" onclick="setLanguage('bn')">বাংলা (BN)</button></li>
+                    <li><button class="dropdown-item px-3 py-1.5" onclick="setLanguage('ur')">اردو (UR)</button></li>
+                    <li><button class="dropdown-item px-3 py-1.5" onclick="setLanguage('es')">Español (ES)</button></li>
+                    <li><button class="dropdown-item px-3 py-1.5" onclick="setLanguage('zh')">中文 (ZH)</button></li>
+                </ul>
+            </div>
+
+            <!-- Mobile Hamburger Toggle -->
+            <button class="navbar-toggler border-0 shadow-none p-1 ms-1" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Toggle Navigation" data-i18n="ariaToggleNav" data-i18n-attr="aria-label">
+                <span class="navbar-toggler-icon" style="width: 1.25rem; height: 1.25rem;"></span>
+            </button>
+        </div>
+
+        <!-- Center Nav Links -->
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1 small">
+                <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="index.html"><i class="bi bi-house-door me-1"></i> <span data-i18n="home">Home</span></a></li>
+                <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="planner.html"><i class="bi bi-calendar-check me-1"></i> <span data-i18n="planner">Planner</span></a></li>
+                <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="analytics.html"><i class="bi bi-graph-up-arrow me-1"></i> <span data-i18n="analytics">Analytics</span></a></li>
+                <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="flashcards.html"><i class="bi bi-card-checklist me-1"></i> <span data-i18n="flashcards">Flashcards</span></a></li>
+                <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="focus.html"><i class="bi bi-headphones me-1"></i> <span data-i18n="focus">Focus Hub</span></a></li>
+                <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill" href="library.html"><i class="bi bi-journal-bookmark me-1"></i> <span data-i18n="library">Library</span></a></li>
+                <li class="nav-item"><a class="nav-link fw-medium px-2.5 py-1.5 rounded-pill active" href="peer-sync.html"><i class="bi bi-people me-1"></i> <span data-i18n="peerSync">Peer Sync</span></a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+    <!-- Main Container -->
+    <main class="container my-4 flex-grow-1">
+        
+        <!-- Page Header -->
+        <div class="row mb-4 align-items-center fade-in">
+            <div class="col-lg-8">
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1.5 rounded-pill fw-semibold mb-2">
+                    <i class="bi bi-ui-checks me-1"></i> <span data-i18n="susHeaderBadge">Standardized Usability Testing</span>
+                </span>
+                <h1 class="h3 fw-extrabold mb-1" data-i18n="susMainTitle">System Usability Scale (SUS) Evaluation</h1>
+                <p class="text-muted small mb-0" data-i18n="susMainDesc">Please complete this validated questionnaire to evaluate Study Buddy usability for our UWE Bristol MSc IT dissertation research.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0 d-flex flex-column align-items-lg-end gap-2">
+                <span class="text-muted small"><i class="bi bi-shield-lock text-primary me-1"></i> <span data-i18n="susAnonymousBadge">Anonymous &amp; Confidential</span></span>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-secondary btn-sm rounded-pill px-3 shadow-sm" onclick="exportSUSData()">
+                        <i class="bi bi-download me-1"></i> <span data-i18n="exportDataBtn">Export Data</span> (<span id="submission-count">0</span>)
+                    </button>
+                    <button class="btn btn-outline-danger btn-sm rounded-pill px-3 shadow-sm" onclick="clearSUSData()">
+                        <i class="bi bi-trash3 me-1"></i> <span data-i18n="resetDataBtn">Reset Data</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info / Benchmarking Guide -->
+        <div class="row mb-4 fade-in">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-body">
+                    <div class="row align-items-center">
+                        <div class="col-lg-8">
+                            <h6 class="fw-bold mb-1"><i class="bi bi-info-circle-fill text-primary me-1"></i> <span data-i18n="susBenchmarkTitle">SUS Scoring Benchmark</span></h6>
+                            <p class="text-muted x-small mb-0" data-i18n="susBenchmarkDesc">Scores range from 0 to 100. Industry average is 68. Scores above 80 represent excellent usability (Grade A).</p>
+                        </div>
+                        <div class="col-lg-4 text-lg-end mt-2 mt-lg-0">
+                            <span class="benchmark-badge bg-success-subtle text-success border border-success-subtle me-1" data-i18n="susBadgeExcellent">&gt; 80: Excellent</span>
+                            <span class="benchmark-badge bg-primary-subtle text-primary border border-primary-subtle" data-i18n="susBadgeGood">70-80: Good</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUS Questionnaire Card -->
+        <div class="row justify-content-center fade-in">
+            <div class="col-lg-10">
+                <div class="custom-card mb-5">
+                    
+                    <div class="alert bg-tertiary border mb-4 rounded-3 p-3 text-muted small" data-i18n="susInstructionsAlert">
+                        For each statement, please select the option that best reflects your agreement regarding your experience using Study Buddy. 
+                        Scale ranges from <strong>1 (Strongly Disagree)</strong> to <strong>5 (Strongly Agree)</strong>.
+                    </div>
+
+                    <form id="sus-form">
+                        <div id="sus-questions-container">
+                            <!-- Populated dynamically via JavaScript -->
+                        </div>
+
+                        <!-- Success / Score Alert Box (Hidden initially) -->
+                        <div id="sus-result-alert" class="alert alert-success mt-4 d-none rounded-3 shadow-sm" role="alert">
+                            <h4 class="alert-heading fw-bold fs-5 mb-1"><i class="bi bi-check-circle-fill me-1"></i> <span data-i18n="susSuccessHeading">Evaluation Submitted Successfully!</span></h4>
+                            <p class="small mb-2" data-i18n="susSuccessDesc">Thank you for your valuable feedback. Your calculated System Usability Scale (SUS) score is:</p>
+                            <div class="fs-2 fw-extrabold text-success" id="sus-final-score-display">0.0 / 100</div>
+                            <hr>
+                            <p class="mb-0 small text-muted" id="sus-interpretation-text" data-i18n="susScoreLoading">Score interpretation loading...</p>
+                        </div>
+
+                        <div class="text-end mt-4 pt-3 border-top">
+                            <button type="submit" class="btn btn-primary px-5 py-2.5 rounded-pill fw-semibold shadow-sm">
+                                <i class="bi bi-send-check me-1"></i> <span data-i18n="submitEvaluationBtn">Submit Evaluation</span>
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer with Evaluation Link -->
+    <footer class="bg-body border-top py-4 mt-auto">
+        <div class="container text-center text-muted small">
+            <p class="mb-1" data-i18n="footerText">&copy; 2026 Study Buddy Project. UWE Bristol MSc IT Dissertation.</p>
+            <p class="mb-0">
+                <a href="evaluation.html" class="text-decoration-none text-primary fw-medium">
+                    <i class="bi bi-clipboard2-check me-1"></i> <span data-i18n="footerSusPortalLink">System Usability Scale (SUS) Evaluation Portal</span>
+                </a>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+   <!-- SUS Questionnaire Logic -->
+   <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Dynamic User Account & Navigation State Loader
+        const authContainer = document.getElementById('auth-nav-container');
+        const loggedUserJson = localStorage.getItem('study_buddy_logged_user');
+        let loggedUser = null;
+
+        try {
+            if (loggedUserJson && loggedUserJson !== 'null' && loggedUserJson !== 'undefined') {
+                loggedUser = JSON.parse(loggedUserJson);
+            }
+        } catch (e) {
+            console.error("Error parsing logged user", e);
+        }
+
+        if (loggedUser && loggedUser.name) {
+            authContainer.innerHTML = `
+                <div class="dropdown">
+                    <button class="btn btn-outline-primary d-flex align-items-center gap-2 rounded-pill px-3 py-1.5 dropdown-toggle shadow-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle fs-5"></i>
+                        <span class="fw-medium">${escapeHTML(loggedUser.name)}</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+                        <li><h6 class="dropdown-header small text-muted">${escapeHTML(loggedUser.email || loggedUser.phone || 'Student')}</h6></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item small py-2" href="profile.html"><i class="bi bi-gear me-2 text-primary"></i>Account Settings</a></li>
+                        <li><a class="dropdown-item small py-2" href="planner.html"><i class="bi bi-calendar-week me-2 text-primary"></i>Weekly Planner</a></li>
+                        <li><a class="dropdown-item small py-2" href="analytics.html"><i class="bi bi-graph-up me-2 text-primary"></i>Analytics Hub</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><button class="dropdown-item small py-2 text-danger" onclick="logoutUser()"><i class="bi bi-box-arrow-right me-2"></i>Logout</button></li>
+                    </ul>
+                </div>
+            `;
+        } else {
+            authContainer.innerHTML = `
+                <a href="login.html" class="btn btn-primary d-flex align-items-center gap-2 rounded-pill px-3 py-2 shadow-sm text-nowrap" title="Student Login Portal">
+                    <i class="bi bi-person-circle fs-5"></i>
+                    <span class="fw-medium">Login</span>
+                </a>
+            `;
+        }
+
+        // Dark Mode Initialization & Toggle
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const darkModeIcon = document.getElementById('darkModeIcon');
+        const htmlElement = document.documentElement;
+
+        const currentTheme = localStorage.getItem('study_buddy_theme') || 'light';
+        htmlElement.setAttribute('data-bs-theme', currentTheme);
+        updateThemeIcon(currentTheme);
+
+        darkModeToggle.addEventListener('click', () => {
+            const activeTheme = htmlElement.getAttribute('data-bs-theme');
+            const newTheme = activeTheme === 'light' ? 'dark' : 'light';
+            htmlElement.setAttribute('data-bs-theme', newTheme);
+            localStorage.setItem('study_buddy_theme', newTheme);
+            updateThemeIcon(newTheme);
+        });
+
+        function updateThemeIcon(theme) {
+            if (theme === 'dark') {
+                darkModeIcon.className = 'bi bi-sun-fill fs-6 text-warning';
+            } else {
+                darkModeIcon.className = 'bi bi-moon-stars fs-6';
+            }
+        }
+
+        renderSUSQuestions();
+        setupSUSForm();
+        updateSubmissionCount();
+    });
+
+    function escapeHTML(str) {
+        return str.replace(/[&<>'"]/g, 
+            tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'}[tag] || tag)
+        );
+    }
+
+    function logoutUser() {
+        localStorage.removeItem('study_buddy_logged_user');
+        window.location.href = 'login.html';
+    }
+
+    function renderSUSQuestions() {
+        const container = document.getElementById('sus-questions-container');
+        container.innerHTML = '';
+
+        for (let i = 1; i <= 10; i++) {
+            const qKey = `sus_q${i}`;
+            const stmtText = translations[currentLanguage]?.[qKey] || translations['en'][qKey];
+
+            const row = document.createElement('div');
+            row.className = 'sus-question-row';
+            row.innerHTML = `
+                <div class="mb-2 fw-semibold small text-body">
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle me-2">Q${i}</span> 
+                    <span data-i18n="${qKey}">${escapeHTML(stmtText)}</span>
+                </div>
+                <div class="row align-items-center px-2">
+                    <div class="col-4 col-md-3 text-muted small" data-i18n="stronglyDisagreeLabel">1 - Strongly Disagree</div>
+                    <div class="col-4 col-md-6 d-flex justify-content-between px-md-4 py-2">
+                        <div class="form-check form-check-inline mx-0"><input class="form-check-input" type="radio" name="q${i}" value="1" required><label class="form-check-label x-small d-block text-center">1</label></div>
+                        <div class="form-check form-check-inline mx-0"><input class="form-check-input" type="radio" name="q${i}" value="2"><label class="form-check-label x-small d-block text-center">2</label></div>
+                        <div class="form-check form-check-inline mx-0"><input class="form-check-input" type="radio" name="q${i}" value="3"><label class="form-check-label x-small d-block text-center">3</label></div>
+                        <div class="form-check form-check-inline mx-0"><input class="form-check-input" type="radio" name="q${i}" value="4"><label class="form-check-label x-small d-block text-center">4</label></div>
+                        <div class="form-check form-check-inline mx-0"><input class="form-check-input" type="radio" name="q${i}" value="5"><label class="form-check-label x-small d-block text-center">5</label></div>
+                    </div>
+                    <div class="col-4 col-md-3 text-end text-muted small" data-i18n="stronglyAgreeLabel">5 - Strongly Agree</div>
+                </div>
+            `;
+            container.appendChild(row);
+        }
+    }
+
+    function setupSUSForm() {
+        const form = document.getElementById('sus-form');
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            let totalScore = 0;
+            for (let i = 1; i <= 10; i++) {
+                const radios = document.getElementsByName(`q${i}`);
+                let val = 0;
+                for (const r of radios) {
+                    if (r.checked) {
+                        val = parseInt(r.value);
+                        break;
+                    }
+                }
+
+                if (i % 2 !== 1) {
+                    totalScore += (5 - val);
+                } else {
+                    totalScore += (val - 1);
+                }
+            }
+
+            const susFinal = totalScore * 2.5;
+
+            let interpretation = "Excellent Usability (Grade A)";
+            if (susFinal < 50) interpretation = "Poor Usability (Needs Improvement)";
+            else if (susFinal < 70) interpretation = "OK / Marginal Usability (Grade C)";
+            else if (susFinal < 80) interpretation = "Good Usability (Grade B)";
+
+            document.getElementById('sus-final-score-display').textContent = `${susFinal.toFixed(1)} / 100`;
+            document.getElementById('sus-interpretation-text').textContent = `System Interpretation: ${interpretation}`;
+
+            const alertBox = document.getElementById('sus-result-alert');
+            alertBox.classList.remove('d-none');
+            alertBox.scrollIntoView({ behavior: 'smooth' });
+
+            const submissions = JSON.parse(localStorage.getItem('study_buddy_sus_submissions')) || [];
+            submissions.push({ date: new Date().toISOString(), score: susFinal });
+            localStorage.setItem('study_buddy_sus_submissions', JSON.stringify(submissions));
+            updateSubmissionCount();
+        });
+    }
+
+    function updateSubmissionCount() {
+        const submissions = JSON.parse(localStorage.getItem('study_buddy_sus_submissions')) || [];
+        document.getElementById('submission-count').textContent = submissions.length;
+    }
+
+    function exportSUSData() {
+        const submissions = localStorage.getItem('study_buddy_sus_submissions') || '[]';
+        const blob = new Blob([submissions], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'study_buddy_sus_evaluations.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function clearSUSData() {
+        if (confirm("Are you sure you want to clear all recorded SUS evaluation submissions?")) {
+            localStorage.removeItem('study_buddy_sus_submissions');
+            updateSubmissionCount();
+            alert("Evaluation data cleared.");
+        }
+    }
+</script>
+<script src="i18n/evaluation-i18n.js"></script>
+</body>
+</html>
